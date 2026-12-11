@@ -2,7 +2,7 @@
 // - De pagina en de grafiekbibliotheken: eerst internet, anders de laatst bewaarde versie.
 // - Gegevens van intervals.icu: eerst internet, anders het laatst bekende antwoord (zo zie je zonder bereik je laatste stand).
 // Alles blijft op dit apparaat. Je key wordt niet bewaard.
-const CACHE = 'training-v1';
+const CACHE = 'training-v2';
 
 self.addEventListener('install', (e) => { self.skipWaiting(); });
 self.addEventListener('activate', (e) => {
