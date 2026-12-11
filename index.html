@@ -934,12 +934,13 @@ button.fact { cursor: pointer; } button.fact:hover { border-color: var(--terra);
 
   /* ---------- Garmin Connect Personal API (via serve.py) ---------- */
   let GTOKEN = null;
+  // Via serve.py op je computer, anders rechtstreeks proberen (lukt alleen als Garmin dat vanuit de browser toestaat).
+  const gBase = () => isLocalServer() ? '/garmin' : 'https://personal.connectapi.garmin.com';
   async function gToken(force) {
     if (!force && GTOKEN && GTOKEN.exp - Date.now() > 3600e3) return GTOKEN.t;
-    if (!isLocalServer()) throw new Error('GARMIN_DIRECT');
     let r;
-    try { r = await fetch('/garmin/token', { method: 'POST', headers: { Authorization: 'ApiKey ' + S.gkey } }); }
-    catch (e) { throw new Error('NETWORK_PROXY'); }
+    try { r = await fetch(gBase() + (isLocalServer() ? '/token' : '/personalapitoken-service/personal-api/personal-api-key/token'), { method: 'POST', headers: { Authorization: 'ApiKey ' + S.gkey } }); }
+    catch (e) { throw new Error(isLocalServer() ? 'NETWORK_PROXY' : 'GARMIN_DIRECT'); }
     if (r.status === 404 || r.status === 501) throw new Error('GARMIN_OLDSERVE');
     if (r.status === 400 || r.status === 401 || r.status === 403) throw new Error('GAUTH');
     if (r.status === 429) throw new Error('RATE');
@@ -952,8 +953,8 @@ button.fact { cursor: pointer; } button.fact:hover { border-color: var(--terra);
   async function gapi(path, params = {}, retry = true) {
     const t = await gToken(), qs = new URLSearchParams(params).toString();
     let r;
-    try { r = await fetch(`/garmin${path}${qs ? '?' + qs : ''}`, { headers: { Authorization: 'Bearer ' + t, Accept: 'application/json' } }); }
-    catch (e) { throw new Error('NETWORK_PROXY'); }
+    try { r = await fetch(`${gBase()}${path}${qs ? '?' + qs : ''}`, { headers: { Authorization: 'Bearer ' + t, Accept: 'application/json' } }); }
+    catch (e) { throw new Error(isLocalServer() ? 'NETWORK_PROXY' : 'GARMIN_DIRECT'); }
     if (r.status === 401 && retry) { GTOKEN = null; return gapi(path, params, false); }
     if (r.status === 401 || r.status === 403) throw new Error('GAUTH');
     if (r.status === 429) throw new Error('RATE');
@@ -2388,7 +2389,7 @@ button.fact { cursor: pointer; } button.fact:hover { border-color: var(--terra);
       NETWORK_PROXY: 'De lokale server reageert niet. Controleer of serve.py nog draait in je terminal.',
       RATE: 'De bron vraagt om even rustig aan te doen. Probeer het over een minuut opnieuw.',
       GAUTH: 'Garmin weigert deze key. Controleer of je de hele Personal API-key hebt geplakt en of hij nog geldig is (je kiest de geldigheid bij het aanmaken).',
-      GARMIN_DIRECT: 'Garmin laat de browser niet rechtstreeks met de API praten, dus Garmin werkt niet vanaf GitHub Pages of als los bestand. Start serve.py op je computer (python serve.py) en open http://localhost:8787. Op GitHub kun je intervals.icu als bron blijven gebruiken.',
+      GARMIN_DIRECT: 'Garmin staat niet toe dat een website rechtstreeks met de API praat, dus vanaf GitHub Pages of als los bestand lukt het niet. Start serve.py op je computer (python serve.py) en open http://localhost:8787. Op GitHub kun je intervals.icu als bron blijven gebruiken.',
       GARMIN_OLDSERVE: 'Je serve.py is een oude versie zonder Garmin. Vervang hem door de nieuwe serve.py en start hem opnieuw.',
       NOKEY: 'Vul eerst je API-key in.',
     }[code] || `Gegevens ophalen is mislukt (${code}). Probeer het over een paar minuten opnieuw.`;
