@@ -106,7 +106,8 @@ html, body { overflow-x: clip; }
 .controls { display: flex; flex-wrap: wrap; gap: 10px 14px; margin-bottom: 10px; }
 .period-note { color: var(--muted); margin: 0 0 16px; }
 
-.wellness { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.wellness { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1px; background: var(--line); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.wellness .tile { background: var(--surface); border: 0 !important; }
 .tile { padding: 16px 18px 12px; border-right: 1px solid var(--line); min-width: 0; }
 .tile:last-child { border-right: 0; }
 .tile h3 { margin: 0; font-size: .95rem; font-weight: 600; color: var(--muted); }
@@ -143,6 +144,7 @@ html, body { overflow-x: clip; }
 .gear-item .bar span.ride { background: var(--ride); }
 .gear-item .km { font-family: var(--display); font-size: 1.3rem; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .gear-item .km small { display: block; font-family: var(--body); font-size: .8rem; color: var(--muted); font-weight: 400; }
+.gear-item.none .nm { color: var(--muted); }
 .gear-retired { color: var(--muted); font-size: .9rem; margin: 6px 0 0; }
 
 .heat-scroll { overflow-x: auto; padding-bottom: 4px; }
@@ -341,6 +343,46 @@ dialog.detail .d-head { background: var(--surface); }
 .sport .ico, td.name .ico { width: 17px; height: 17px; }
 td.name .ico { margin-right: 7px; }
 .rec-group .ico { width: 18px; height: 18px; }
+/* herstel: signalen en blokken */
+.signals { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+.sig { display: grid; grid-template-columns: 30px 1fr; gap: 2px 12px; border: 1px solid var(--line); border-left: 4px solid var(--good); border-radius: 10px; padding: 12px 14px; background: linear-gradient(180deg, var(--surface2), var(--surface)); box-shadow: var(--shadow); }
+.sig.warn { border-left-color: var(--warn); }
+.sig .ico { grid-row: span 2; width: 26px; height: 26px; color: var(--good); margin-top: 2px; }
+.sig.warn .ico { color: var(--warn); }
+.sig b { font-weight: 600; }
+.sig span { color: var(--muted); font-size: .9rem; line-height: 1.45; }
+.block-title { font-family: var(--display); font-size: 1.9rem; font-weight: 700; margin: 0 0 4px; display: flex; align-items: center; gap: 10px; }
+.block-title .ico { width: 22px; height: 22px; color: var(--run); }
+.now-block { border-bottom: 1px solid var(--line); margin-bottom: 26px; }
+.ready { display: grid; grid-template-columns: minmax(200px, 1fr) 3fr; gap: 0; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: linear-gradient(180deg, var(--surface2), var(--surface)); box-shadow: var(--shadow); }
+.ready-head { padding: 18px 20px; border-right: 1px solid var(--line); display: flex; flex-direction: column; justify-content: center; gap: 4px; }
+.ready-head .k { color: var(--muted); font-size: .9rem; }
+.ready-head .v { font-family: var(--display); font-size: 2.4rem; font-weight: 700; line-height: 1.05; }
+.ready-head .n { color: var(--muted); font-size: .9rem; }
+.ready-parts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.ready-parts div { padding: 14px 16px; border-left: 1px solid var(--line); }
+.ready-parts dt { color: var(--muted); font-size: .85rem; display: flex; gap: 6px; align-items: center; }
+.ready-parts dt i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.ready-parts dd { margin: 0; font-family: var(--display); font-size: 1.7rem; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.ready-parts dd small { font-family: var(--body); font-size: .85rem; color: var(--muted); font-weight: 400; display: block; line-height: 1.35; }
+.warnrows { display: grid; gap: 0; border-top: 1px solid var(--line); }
+.wr { display: grid; grid-template-columns: 9em repeat(var(--cols, 3), minmax(0, 1fr)) 8em; gap: 10px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: .92rem; }
+.wr.head { color: var(--muted); font-size: .8rem; }
+.wr .d { font-weight: 600; }
+.wr .c { display: flex; gap: 7px; align-items: center; color: var(--muted); min-width: 0; }
+.wr .c i { width: 9px; height: 9px; border-radius: 50%; flex: none; background: var(--good); }
+.wr .c.bad i { background: var(--bad); } .wr .c.na i { background: var(--line); }
+.wr .c.bad { color: var(--ink); }
+.wr .st { text-align: right; color: var(--muted); }
+.wr .st.sign { color: var(--warn); font-weight: 600; }
+.wr .st.alarm { color: var(--bad); font-weight: 600; }
+table.rec-week td.good { color: var(--good); } table.rec-week td.bad { color: var(--warn); }
+@media (max-width: 720px) {
+  .ready { grid-template-columns: 1fr; } .ready-head { border-right: 0; border-bottom: 1px solid var(--line); }
+  .ready-parts div { border-left: 0; border-top: 1px solid var(--line); }
+  .wr { grid-template-columns: 5.5em repeat(var(--cols, 3), minmax(0, 1fr)); } .wr .st { grid-column: 1 / -1; text-align: left; }
+  .wr .c span { display: none; }
+}
 /* weetjes */
 .facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
 .fact { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; display: grid; grid-template-columns: 34px 1fr; gap: 2px 12px; align-items: start; text-align: left; color: var(--ink); font: inherit; }
@@ -450,6 +492,7 @@ button.fact { cursor: pointer; } button.fact:hover { border-color: var(--terra);
   <div id="dash" hidden>
     <nav class="tabs" role="tablist" aria-label="Onderdelen" id="tabs">
       <button role="tab" id="t-nu" aria-controls="nu" data-tab="nu" style="--tabc:var(--fat)">Nu</button>
+      <button role="tab" id="t-herstel" aria-controls="herstel" data-tab="herstel" style="--tabc:var(--walk)">Herstel</button>
       <button role="tab" id="t-fietsen" aria-controls="fietsen" data-tab="fietsen" style="--tabc:var(--ride)">Fietsen</button>
       <button role="tab" id="t-hardlopen" aria-controls="hardlopen" data-tab="hardlopen" style="--tabc:var(--run)">Hardlopen</button>
       <button role="tab" id="t-wandelen" aria-controls="wandelen" data-tab="wandelen" style="--tabc:var(--walk)">Wandelen</button>
@@ -484,21 +527,29 @@ button.fact { cursor: pointer; } button.fact:hover { border-color: var(--terra);
         <section class="panel"><div class="panel-head"><h2>Looplast</h2><p class="sub">Kilometers per week, stippellijn is het gemiddelde van de 4 weken ervoor</p></div><p class="lede" id="rampText"></p><div class="chart-box short"><canvas id="rampChart"></canvas></div></section>
         <section class="panel"><div class="panel-head"><h2>Loopefficiëntie</h2><p class="sub">Meters per hartslag bij rustige loopjes</p></div><p class="lede" id="effText"></p><div class="chart-box short"><canvas id="effChart"></canvas></div></section>
       </div>
-      <div class="two" id="trendRow">
-        <section class="panel" id="rideTrendSec"><div class="panel-head"><h2>Fietsen: snelheid en hartslag</h2><p class="sub">Mediaan per maand, buitenritten vanaf 30 minuten</p></div><p class="lede" id="ride-trendText"></p><div class="chart-box short"><canvas id="ride-trend"></canvas></div></section>
-        <section class="panel" id="zoneSec"><div class="panel-head"><h2>Tijd in hartslagzones</h2>
+
+      <section class="panel"><div class="panel-head"><h2>Volume per week</h2><p class="sub">Laatste 12 weken. Klik op een sport in de legenda om die aan of uit te zetten.</p></div><div class="chart-box mid"><canvas id="now-vol"></canvas></div></section>
+    </section>
+
+    <!-- HERSTEL -->
+    <section id="herstel" role="tabpanel" aria-labelledby="t-herstel" hidden>
+      <p class="period-note">Hoe je herstelt, steeds vergeleken met je eigen gemiddelden. Dit zijn vuistregels, geen medisch advies.</p>
+      <div class="empty-tab" id="recEmpty" hidden><strong>Nog geen herstelgegevens</strong>intervals.icu heeft nog geen HRV, rustpols of slaap voor je. Koppel je horloge in intervals.icu om dit tabblad te vullen.</div>
+      <section class="panel" id="readySec"><div class="panel-head"><h2>Gereedheid vandaag</h2><p class="sub" id="readySub"></p></div><div class="ready" id="ready"></div>
+        <p class="notice" style="margin-top:8px">De eigen rekenregel van dit dashboard, geen score van Garmin. Hij kijkt naar je nieuwste metingen, los van welke filter dan ook.</p></section>
+      <section class="panel" id="warnSec"><div class="panel-head"><h2>Waarschuwingstekens</h2><p class="sub">Afgelopen 7 dagen</p></div><p class="lede" id="warnText"></p><div class="warnrows" id="warnRows"></div>
+        <p class="notice" style="margin-top:8px" id="warnRule"></p></section>
+      <section class="panel" id="lvrSec"><div class="panel-head"><h2>Belasting tegenover herstel</h2><p class="sub">Belasting per dag per sport (staven) en je HRV van die nacht (lijn), laatste 8 weken</p></div><div class="chart-box mid"><canvas id="lvrChart"></canvas></div></section>
+      <section class="panel" id="wellSec"><div class="panel-head"><h2>Laatste metingen</h2><p class="sub">Vergeleken met het gemiddelde van de 7 dagen ervoor</p></div><div class="wellness" id="wellness"></div></section>
+      <section class="panel" id="weekRecSec"><div class="panel-head"><h2>Herstel per week</h2><p class="sub">Weekgemiddelden, laatste 12 weken; groen is beter dan je gemiddelde, oranje slechter</p></div><div class="table-scroll"><table class="rec-week" id="weekRec"></table></div></section>
+      <section class="panel" id="healthSec"><div class="panel-head"><h2>Verloop over een jaar</h2><div class="seg" id="healthSeg" role="group" aria-label="Meetwaarde"></div></div>
+        <p class="lede" id="healthText"></p><div class="chart-box mid"><canvas id="healthChart"></canvas></div></section>
+      <div class="two">
+        <section class="panel"><div class="panel-head"><h2>Rustdagen per week</h2><p class="sub">Laatste 12 weken</p></div><p class="lede" id="restText"></p><div class="chart-box short"><canvas id="restChart"></canvas></div></section>
+        <section class="panel" id="zoneSec"><div class="panel-head"><h2>Rustig en hard</h2>
           <div class="seg" id="zoneSeg" role="group" aria-label="Sport"><button data-sport="all">Alles</button><button data-sport="ride">Fietsen</button><button data-sport="run">Lopen</button></div></div>
           <p class="lede" id="zoneText"></p><div class="chart-box short"><canvas id="zoneChart"></canvas></div></section>
       </div>
-
-      <div id="healthBody">
-        <section class="panel"><div class="panel-head"><h2>Herstel</h2><p class="sub">Laatste meting, vergeleken met het gemiddelde van de 7 dagen ervoor</p></div><div class="wellness" id="wellness"></div></section>
-        <section class="panel"><div class="panel-head"><h2>Herstel over een jaar</h2>
-          <div class="seg" id="healthSeg" role="group" aria-label="Meetwaarde"><button data-h="hrv">HRV</button><button data-h="restingHR">Rustpols</button><button data-h="sleepSecs">Slaap</button><button data-h="ctl">Fitness</button></div></div>
-          <p class="lede" id="healthText"></p><div class="chart-box mid"><canvas id="healthChart"></canvas></div></section>
-      </div>
-
-      <section class="panel"><div class="panel-head"><h2>Volume per week</h2><p class="sub">Laatste 12 weken. Klik op een sport in de legenda om die aan of uit te zetten.</p></div><div class="chart-box mid"><canvas id="now-vol"></canvas></div></section>
     </section>
 
     <section id="fietsen" role="tabpanel" aria-labelledby="t-fietsen" hidden></section>
@@ -564,10 +615,10 @@ button.fact { cursor: pointer; } button.fact:hover { border-color: var(--terra);
   'use strict';
   const $ = (id) => document.getElementById(id);
   const STORE = 'icuDash.settings', KEYSTORE = 'icuDash.key', ACTSTORE = 'icuDash.activities', HISTSTORE = 'icuDash.history';
-  const TABS = ['nu', 'fietsen', 'hardlopen', 'wandelen', 'records', 'sportmix'];
+  const TABS = ['nu', 'herstel', 'fietsen', 'hardlopen', 'wandelen', 'records', 'sportmix'];
   const S = { key: '', athlete: '0', remember: false, days: 90, refreshMin: 15, mode: 'api', easyHR: 150, shoeKm: 800,
               metric: 'hours', mix: 'pct', health: 'hrv', tab: 'nu', years: {}, heatOff: [], zoneSport: 'all', wkMode: '7d' };
-  let DATA = null, HISTCSV = null, timer = null, lastLoad = 0, dirty = new Set(TABS), GEAR = new Map(), GEARBYNAME = new Map(), GEARGUESS = new Map(), COMMUTE = new Map(), GEARNAMES = {};
+  let DATA = null, HISTCSV = null, timer = null, lastLoad = 0, dirty = new Set(TABS), GEAR = new Map(), GEARBYNAME = new Map(), GEARGUESS = new Map(), COMMUTE = new Map(), GEARNAMES = {}, GEARFILL = new Map(), GEARALIAS = new Map(), GEARDISPLAY = new Map(), MOVFIX = [];
   const charts = {};
 
   /* ---------- settings ---------- */
@@ -577,7 +628,6 @@ button.fact { cursor: pointer; } button.fact:hover { border-color: var(--terra);
       const s = JSON.parse(localStorage.getItem(STORE) || '{}');
       for (const k of PERSIST) if (s[k] != null) S[k] = s[k];
       if (S.shoeKm === 700) S.shoeKm = 800; // oude standaardwaarde
-      if (!['hrv', 'restingHR', 'sleepSecs', 'ctl'].includes(S.health)) S.health = 'hrv';
       if (!Array.isArray(S.heatOff)) S.heatOff = [];
       try { GEARNAMES = JSON.parse(localStorage.getItem('icuDash.gearNames') || '{}') || {}; } catch (e) { GEARNAMES = {}; }
       try { indexedDB.deleteDatabase('icuDash'); } catch (e) { /* opgeslagen kaartroutes van de oude kaart opruimen */ }
@@ -647,7 +697,9 @@ button.fact { cursor: pointer; } button.fact:hover { border-color: var(--terra);
   const yearOf = (a) => +a.start_date_local.slice(0, 4);
   const realActs = (sport) => DATA.activities.filter((a) => isReal(a) && (!sport || sport === 'all' || sportOf(a.type).key === sport));
   const gearLookup = (id) => GEAR.get(id) || GEAR.get(String(id).replace(/^[gb]/, '')) || [...GEAR.values()].find((g) => String(g.id).replace(/^[gb]/, '') === String(id).replace(/^[gb]/, '')) || null;
-  const gearName = (a) => (a.gear_id && (GEARNAMES[a.gear_id] || gearLookup(a.gear_id)?.name || GEARGUESS.get(a.gear_id))) || a.gear_name || null;
+  const gearName = (a) => (a.gear_id && (GEARNAMES[a.gear_id] || gearLookup(a.gear_id)?.name || GEARGUESS.get(a.gear_id))) || a.gear_name || GEARFILL.get(a.id) || null;
+  // Eén sleutel per fiets of schoen, ook als intervals.icu en Strava een andere naam gebruiken.
+  const gearKey = (nm) => { const k = nm.toLowerCase(); return GEARALIAS.get(k) || k; };
   const gearInfo = (key) => GEAR.get(key) || GEARBYNAME.get(String(key).toLowerCase()) || null;
 
   /* ---------- Strava-export (alleen voor de periode vóór intervals.icu) ---------- */
@@ -760,6 +812,43 @@ button.fact { cursor: pointer; } button.fact:hover { border-color: var(--terra);
     if (HISTCSV?.last && HISTCSV.commute && a.start_date_local <= HISTCSV.last) return false;
     return COMMUTE_NAME.test(a.name || '');
   }
+  // Gear aanvullen en samenvoegen met behulp van de Strava-export:
+  // - een rit zonder fiets in intervals.icu krijgt de fiets die Strava bij dezelfde rit noemt;
+  // - heet een fiets in intervals.icu anders dan in Strava, dan worden beide namen als één fiets geteld.
+  function fillGearFromCsv(apiActs) {
+    GEARFILL = new Map(); GEARALIAS = new Map(); GEARDISPLAY = new Map();
+    if (!HISTCSV?.acts?.length) return;
+    const find = rangeIndex(HISTCSV.acts.filter((c) => c.gear_name)), votes = new Map();
+    for (const a of apiActs) {
+      if (!isReal(a) || isVirtual(a)) continue;
+      const [s0, e0] = actRange(a);
+      const hit = find(s0 - SLACK, e0 + SLACK).filter((h) => sportOf(h.a.type).key === sportOf(a.type).key).sort((x, y) => y.ov - x.ov)[0];
+      if (!hit) continue;
+      const nm = gearName(a);
+      if (!nm) { GEARFILL.set(a.id, hit.a.gear_name); continue; }
+      const k = nm.toLowerCase(); GEARDISPLAY.set(k, nm);
+      if (!votes.has(k)) votes.set(k, new Map());
+      const m = votes.get(k); m.set(hit.a.gear_name, (m.get(hit.a.gear_name) || 0) + 1);
+    }
+    for (const [k, m] of votes) {
+      const tot = [...m.values()].reduce((x, y) => x + y, 0), [best, n] = [...m.entries()].sort((x, y) => y[1] - x[1])[0];
+      if (n >= 3 && n / tot >= 0.7 && best.toLowerCase() !== k && !GEARALIAS.has(best.toLowerCase())) GEARALIAS.set(best.toLowerCase(), k);
+    }
+  }
+  // Beweegtijd: als intervals.icu voor een activiteit veel meer beweegtijd telt dan Strava voor dezelfde activiteit
+  // (bijvoorbeeld omdat een werkdag als pauze in de opname zat), gebruikt het dashboard de beweegtijd uit Strava.
+  function fixMovingTimes(apiActs) {
+    MOVFIX = [];
+    if (!HISTCSV?.acts?.length) return;
+    const find = rangeIndex(HISTCSV.acts);
+    for (const a of apiActs) {
+      if (!isReal(a) || !a.moving_time) continue;
+      const [s0, e0] = actRange(a), hit = find(s0 - SLACK, e0 + SLACK).filter((h) => sportOf(h.a.type).key === sportOf(a.type).key && h.a.moving_time > 0).sort((x, y) => y.ov - x.ov)[0];
+      if (!hit) continue;
+      const c = hit.a;
+      if (a.moving_time > 1.5 * c.moving_time && a.moving_time - c.moving_time > 1800) { MOVFIX.push({ a, icu: a.moving_time, strava: c.moving_time }); a.moving_time = c.moving_time; }
+    }
+  }
   function guessGearNames(apiActs) {
     GEARGUESS = new Map();
     if (!HISTCSV?.acts?.length) return;
@@ -790,7 +879,8 @@ button.fact { cursor: pointer; } button.fact:hover { border-color: var(--terra);
   }
 
   /* ---------- API ---------- */
-  const isLocalServer = () => /^https?:$/.test(location.protocol) && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+  // Geopend via serve.py (een webadres): verzoeken gaan via die server. Direct geopend bestand (file://): rechtstreeks, wat de browser meestal blokkeert.
+  const isLocalServer = () => /^https?:$/.test(location.protocol);
   const apiBase = () => isLocalServer() ? '' : 'https://intervals.icu';
   async function apiRaw(path, params = {}) {
     const qs = new URLSearchParams(params).toString();
@@ -830,7 +920,7 @@ button.fact { cursor: pointer; } button.fact:hover { border-color: var(--terra);
     for (const res of [wel, acts]) if (res.status === 'rejected') throw res.reason;
     setGear(gear.status === 'fulfilled' && Array.isArray(gear.value) ? gear.value : []);
     const merged = mergeHistory(acts.value);
-    guessGearNames(acts.value); mapCommutes(acts.value);
+    guessGearNames(acts.value); fillGearFromCsv(acts.value); mapCommutes(acts.value); fixMovingTimes(acts.value);
     return { athlete: ath.status === 'fulfilled' ? ath.value : null, wellness: wel.value || [], activities: merged.acts.sort((a, b) => b.start_date_local.localeCompare(a.start_date_local)),
       fromCsv: merged.fromCsv || 0, csvTotal: merged.csvTotal || 0, pace: pace.status === 'fulfilled' ? pace.value : null };
   }
@@ -855,7 +945,7 @@ button.fact { cursor: pointer; } button.fact:hover { border-color: var(--terra);
       if (rnd() < .06) { load = 0; type = null; }
       ctl += (load - ctl) / 42; atl += (load - atl) / 7;
       wellness.push({ id: iso(d), ctl, atl, rampRate: null, hrv: Math.round(55 + fit * 6 - (atl - ctl) * 0.25 + (rnd() - .5) * 12),
-        restingHR: Math.round(49 - fit * 3 + (atl - ctl) * 0.06 + (rnd() - .5) * 4), sleepSecs: Math.round(7.1 * 3600 + (rnd() - .5) * 5400) });
+        restingHR: Math.round(49 - fit * 3 + (atl - ctl) * 0.06 + (rnd() - .5) * 4), sleepSecs: Math.round(7.1 * 3600 + (rnd() - .5) * 5400), sleepScore: Math.round(78 + (rnd() - .5) * 20), stress: Math.round(28 + (atl - ctl) * .4 + (rnd() - .5) * 12), readiness: Math.round(Math.max(5, Math.min(100, 70 - (atl - ctl) * 1.2 + (rnd() - .5) * 20))) });
       const add = (t, secs, speed, ld, nm, gear, extra = {}) => activities.push({ id: 'demo' + i + t, start_date_local: iso(d) + (t === 'Walk' ? 'T18:30:00' : dow === 5 ? 'T13:00:00' : 'T07:30:00'), type: t, name: nm,
         moving_time: secs, elapsed_time: Math.round(secs * 1.05), distance: Math.round(secs * speed), total_elevation_gain: Math.round(secs / 3600 * (/Ride/.test(t) ? 220 : 90) * (0.5 + rnd())),
         icu_training_load: ld, average_heartrate: Math.round(t === 'Walk' ? 95 + rnd() * 10 : 128 + rnd() * 22), max_heartrate: Math.round(165 + rnd() * 15), calories: Math.round(secs / 60 * 11),
@@ -915,11 +1005,13 @@ button.fact { cursor: pointer; } button.fact:hover { border-color: var(--terra);
     sunrise: '<path d="M3 18h18M6.5 18a5.5 5.5 0 0 1 11 0M12 5v4M5.2 9.8l1.9 1.9M18.8 9.8l-1.9 1.9M9.8 6.8 12 4.6l2.2 2.2"/>',
     moon: '<path d="M19.5 14.5A7.5 7.5 0 0 1 9.5 4.5a7.5 7.5 0 1 0 10 10z"/>',
     thermo: '<path d="M10 4.5a2 2 0 0 1 4 0v9.3a4 4 0 1 1-4 0z"/><path d="M12 10.5v6"/>',
+    check: '<circle cx="12" cy="12" r="8.5"/><path d="m8.2 12.3 2.6 2.6 5-5.4"/>',
+    alert: '<path d="M12 4 21 19.5H3z"/><path d="M12 10v4.2M12 16.8v.2"/>',
     snow: '<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 6l2.5-1.5M9.5 19.5 12 18l2.5 1.5"/>',
   };
   const icon = (name, cls = '') => ICON_PATHS[name] ? `<svg class="ico ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICON_PATHS[name]}</svg>` : '';
   const sportIcon = (key) => icon(key === 'swim' ? 'other' : key);
-  [['t-nu', 'nu'], ['t-fietsen', 'ride'], ['t-hardlopen', 'run'], ['t-wandelen', 'walk'], ['t-records', 'records'], ['t-sportmix', 'sportmix']].forEach(([id, n]) => { $(id).insertAdjacentHTML('afterbegin', icon(n)); });
+  [['t-nu', 'nu'], ['t-herstel', 'heart'], ['t-fietsen', 'ride'], ['t-hardlopen', 'run'], ['t-wandelen', 'walk'], ['t-records', 'records'], ['t-sportmix', 'sportmix']].forEach(([id, n]) => { $(id).insertAdjacentHTML('afterbegin', icon(n)); });
 
   /* ---------- tabs ---------- */
   const SPORT_CFG = {
@@ -960,6 +1052,7 @@ button.fact { cursor: pointer; } button.fact:hover { border-color: var(--terra);
     if (name === 'nu') renderNowTab();
     else if (name === 'sportmix') renderMixTab();
     else if (name === 'records') renderRecordsTab();
+    else if (name === 'herstel') renderRecoveryTab();
     else renderSportTab(name);
   }
   function renderAll() {
@@ -977,6 +1070,7 @@ button.fact { cursor: pointer; } button.fact:hover { border-color: var(--terra);
       out.push(`<div class="datanote"><p><strong>${nf(stubs.length)} activiteiten (${range}) zijn via de API leeg.</strong> Ze komen via de Strava-koppeling binnen, en Strava staat intervals.icu niet toe die gegevens door te geven. Staan ze in je Strava-export, dan vult het dashboard ze daaruit aan.</p>
         <p>Oplossing: koppel je Garmin rechtstreeks aan intervals.icu en laat Strava gekoppeld. Kies daarna onder Instellingen “Alle activiteiten opnieuw ophalen”.</p></div>`);
     }
+    if (MOVFIX.length) out.push(`<p class="check-body-note"><strong>Beweegtijd gecorrigeerd bij ${nf(MOVFIX.length)} ${MOVFIX.length === 1 ? 'activiteit' : 'activiteiten'}.</strong> intervals.icu telde daar veel meer beweegtijd dan Strava, waarschijnlijk omdat een pauze (zoals een werkdag) in de opname zat. Het dashboard gebruikt daar de beweegtijd uit Strava: ${MOVFIX.slice(0, 8).map((x) => `${esc(x.a.name || '')} op ${esc(shortDate(parseDay(x.a.start_date_local)))} ${x.a.start_date_local.slice(0, 4)} (${hm(x.icu)} → ${hm(x.strava)})`).join(', ')}${MOVFIX.length > 8 ? ' en meer' : ''}.</p>`);
     const ids = [...new Set(DATA.activities.filter((a) => a.gear_id && (!gearName(a) || GEARNAMES[a.gear_id])).map((a) => a.gear_id))];
     if (ids.length) {
       const why = !HISTCSV?.acts?.length ? 'Je Strava-export is in deze browser niet ingeladen, dus het dashboard kon de naam daar ook niet uit afleiden.' : 'intervals.icu gaf er geen naam voor, en uit je Strava-export viel de naam niet eenduidig af te leiden.';
@@ -1168,27 +1262,6 @@ button.fact { cursor: pointer; } button.fact:hover { border-color: var(--terra);
     $(prefix + '-acts').innerHTML = list.length ? list.map((a, i) => `<tr tabindex="0" data-i="${i}" aria-label="Details van ${esc(a.name || 'activiteit')}">${cols.map((c) => `<td class="${COLS[c][1]}">${COLS[c][2](a)}</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${cols.length}" class="placeholder">Nog geen activiteiten.</td></tr>`;
   }  function monthBuckets(n) { const now = new Date(), out = []; for (let i = n - 1; i >= 0; i--) { const d = new Date(now.getFullYear(), now.getMonth() - i, 1); out.push({ key: `${d.getFullYear()}-${pad(d.getMonth() + 1)}`, d, vals: [], vals2: [] }); } return out; }
   const monthLabel = (m) => `${MONTHS[m.d.getMonth()]} ${String(m.d.getFullYear()).slice(2)}`;
-  function rideTrend(acts) {
-    const xs = acts.filter((a) => !isVirtual(a) && a.moving_time >= 1800 && a.distance > 5000);
-    const months = monthBuckets(24), mi = new Map(months.map((m, i) => [m.key, i]));
-    for (const a of xs) { const i = mi.get(a.start_date_local.slice(0, 7)); if (i == null) continue; months[i].vals.push(a.distance / a.moving_time * 3.6); if (a.average_heartrate) months[i].vals2.push(a.average_heartrate); }
-    const win = (from, to) => { const w = xs.filter((a) => a.start_date_local >= iso(daysAgo(from)) && a.start_date_local < iso(daysAgo(to))); return { sp: median(w.map((a) => a.distance / a.moving_time * 3.6)), hr: median(w.map((a) => a.average_heartrate)), n: w.length }; };
-    const r = win(90, -1), p = win(455, 365);
-    let t = r.n ? `Afgelopen 3 maanden: <strong>${nf(r.sp, 1)} km/u</strong>${r.hr ? ` bij <strong>${nf(r.hr)} bpm</strong>` : ''}.` : 'Geen buitenritten in de afgelopen 3 maanden.';
-    if (r.n && p.n) {
-      t += ` Een jaar eerder: ${nf(p.sp, 1)} km/u${p.hr ? ` bij ${nf(p.hr)} bpm` : ''}.`;
-      if (r.hr && p.hr) { const eff = (r.sp / r.hr) / (p.sp / p.hr) - 1; t += eff > 0.02 ? ` <span class="ok">Per hartslag ${nf(eff * 100)}% sneller.</span>` : eff < -0.02 ? ` <span class="warn">Per hartslag ${nf(-eff * 100)}% trager.</span>` : ' Per hartslag ongeveer gelijk.'; }
-    }
-    $('ride-trendText').innerHTML = t;
-    const a = axisStyle();
-    makeChart('ride-trend', { type: 'line',
-      data: { labels: months.map(monthLabel), datasets: [
-        { label: 'Snelheid', data: months.map((m) => m.vals.length >= 3 ? median(m.vals) : null), borderColor: css('--ride'), backgroundColor: css('--ride'), borderWidth: 2.5, pointRadius: 2, tension: .3, spanGaps: true, yAxisID: 'y' },
-        { label: 'Hartslag', data: months.map((m) => m.vals2.length >= 3 ? median(m.vals2) : null), borderColor: css('--fat'), backgroundColor: css('--fat'), borderWidth: 1.5, borderDash: [4, 3], pointRadius: 0, tension: .3, spanGaps: true, yAxisID: 'y1' }] },
-      options: { maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
-        plugins: { legend: legend(), tooltip: { ...tooltip(), callbacks: { label: (c) => c.parsed.y == null ? '' : c.dataset.label === 'Snelheid' ? `Snelheid: ${nf(c.parsed.y, 1)} km/u` : `Hartslag: ${nf(c.parsed.y)} bpm` } } },
-        scales: { x: xCat(a), y: { ...a, grace: '10%', ticks: { ...a.ticks, maxTicksLimit: 5, callback: (v) => nf(v) } }, y1: { ...a, position: 'right', grace: '10%', grid: { display: false }, ticks: { ...a.ticks, maxTicksLimit: 5 } } } } });
-  }
   function renderRamp(acts) {
     const thisMon = mondayOf(new Date()), weeks = [];
     for (let i = 19; i >= 0; i--) { const d = new Date(thisMon); d.setDate(d.getDate() - i * 7); weeks.push({ start: d, km: 0, longest: 0 }); }
@@ -1338,12 +1411,23 @@ button.fact { cursor: pointer; } button.fact:hover { border-color: var(--terra);
     hrv: { name: 'HRV', unit: 'ms', dec: 0, better: 'up' }, restingHR: { name: 'Rustpols', unit: 'bpm', dec: 0, better: 'down' },
     sleepSecs: { name: 'Slaap', unit: '', dec: 0, better: 'up', fmt: (v) => hm(v), dfmt: (v) => `${signed(v / 60)} min` },
     ctl: { name: 'Fitness', unit: '', dec: 0, better: 'up' },
+    sleepScore: { name: 'Slaapscore', unit: '', dec: 0, better: 'up' }, avgSleepingHR: { name: 'Hartslag tijdens slaap', unit: 'bpm', dec: 0, better: 'down' },
+    stress: { name: 'Stress', unit: '', dec: 0, better: 'down' }, readiness: { name: 'Trainingsgereedheid', unit: '', dec: 0, better: 'up' },
+    spO2: { name: 'Zuurstof (SpO2)', unit: '%', dec: 0, better: 'up' }, respiration: { name: 'Ademhaling', unit: '/min', dec: 1, better: null },
   };
+  const REC_KEYS = ['hrv', 'restingHR', 'sleepSecs', 'sleepScore', 'avgSleepingHR', 'stress', 'readiness', 'spO2', 'respiration'];
+  // Welke herstelwaarden echt in je data zitten (minstens 5 metingen in de laatste 90 dagen). Body Battery verschijnt als intervals.icu die meestuurt.
+  function recKeys() {
+    const recent = DATA.wellness.filter((r) => r.id >= iso(daysAgo(90)));
+    const extra = [...new Set(recent.flatMap((r) => Object.keys(r).filter((k) => /battery/i.test(k))))];
+    for (const k of extra) if (!WMETRICS[k]) WMETRICS[k] = { name: 'Body Battery', unit: '', dec: 0, better: 'up' };
+    return [...REC_KEYS, ...extra].filter((k) => k === 'stress' ? hasStress() : recent.filter((r) => r[k] != null && r[k] !== 0).length >= 5);
+  }
   const wfmt = (m, v) => m.fmt ? m.fmt(v) : `${nf(v, m.dec)}${m.unit ? ' ' + m.unit : ''}`;
   function renderWellness() {
     const box = $('wellness'); box.innerHTML = '';
     const rows = [...DATA.wellness].sort((a, b) => a.id.localeCompare(b.id));
-    for (const key of ['hrv', 'restingHR', 'sleepSecs']) {
+    for (const key of recKeys()) {
       const m = WMETRICS[key], tile = document.createElement('div'); tile.className = 'tile';
       const pts = rows.filter((r) => r[key] != null && r[key] !== 0), last = pts[pts.length - 1];
       if (!last) { tile.innerHTML = `<h3>${m.name}</h3><div class="val">–</div><p class="empty">Nog geen metingen. Koppel je horloge in intervals.icu.</p>`; box.appendChild(tile); continue; }
@@ -1362,8 +1446,11 @@ button.fact { cursor: pointer; } button.fact:hover { border-color: var(--terra);
     }
   }
   function renderHealthTrend() {
-    document.querySelectorAll('#healthSeg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.h === S.health)));
+    const keys = recKeys();
+    if (!keys.includes(S.health)) S.health = keys[0];
+    $('healthSeg').innerHTML = keys.map((k) => `<button data-h="${k}" aria-pressed="${k === S.health}">${WMETRICS[k].name}</button>`).join('');
     const key = S.health, m = WMETRICS[key];
+    if (!m) return;
     const rows = DATA.wellness.filter((r) => r.id >= iso(daysAgo(365)) && r[key] != null && r[key] !== 0).sort((a, b) => a.id.localeCompare(b.id));
     if (!rows.length) { $('healthText').textContent = `Geen ${m.name.toLowerCase()}-metingen in het afgelopen jaar.`; if (charts.healthChart) { charts.healthChart.destroy(); delete charts.healthChart; } return; }
     const roll = rows.map((r, i) => { const from = iso(new Date(parseDay(r.id).getTime() - 13 * 864e5)); const w = rows.slice(Math.max(0, i - 30), i + 1).filter((x) => x.id >= from); return w.reduce((s, x) => s + x[key], 0) / w.length; });
@@ -1385,6 +1472,151 @@ button.fact { cursor: pointer; } button.fact:hover { border-color: var(--terra);
         scales: { x: xCat(a), y: { ...a, grace: '8%', ticks: { ...a.ticks, maxTicksLimit: 6, callback: (v) => key === 'sleepSecs' ? `${nf(v / 3600, 1)} u` : nf(v, m.dec) } } } } });
   }
 
+  /* ---------- HERSTEL ---------- */
+  function renderRecoveryTab() {
+    const keys = recKeys();
+    $('recEmpty').hidden = !!keys.length;
+    ['wellSec', 'healthSec', 'warnSec', 'weekRecSec'].forEach((id) => { $(id).hidden = !keys.length; });
+    renderReadiness();
+    if (keys.length) { renderWarnings(); renderWellness(); renderRecoveryWeeks(); renderHealthTrend(); }
+    renderLoadRecovery();
+    renderRestWeeks();
+    $('zoneSec').hidden = !renderZones();
+  }
+  const meanSd = (xs) => { const m = xs.reduce((a, b) => a + b, 0) / xs.length; return [m, Math.sqrt(xs.reduce((a, b) => a + (b - m) ** 2, 0) / xs.length)]; };
+  const wellByDay = () => new Map(DATA.wellness.map((r) => [r.id, r]));
+  const shiftDay = (k, n) => { const d = parseDay(k); d.setDate(d.getDate() + n); return iso(d); };
+  // Persoonlijk HRV-bereik op een dag: gemiddelde min/plus één standaardafwijking over de 60 dagen ervoor.
+  function hrvRange(W, day) {
+    const xs = []; for (let i = 1; i <= 60; i++) { const r = W.get(shiftDay(day, -i)); if (r?.hrv) xs.push(r.hrv); }
+    if (xs.length < 14) return null; const [m, sd] = meanSd(xs); return { low: m - sd, mean: m, high: m + sd };
+  }
+  function rhrAvg7(W, day) {
+    const xs = []; for (let i = 1; i <= 7; i++) { const r = W.get(shiftDay(day, -i)); if (r?.restingHR) xs.push(r.restingHR); }
+    return xs.length >= 3 ? xs.reduce((a, b) => a + b, 0) / xs.length : null;
+  }
+  const hasSleepScore = () => DATA.wellness.some((r) => r.sleepScore);
+  // Alleen stressscores op een schaal van 0-100 (zoals van Garmin) tellen; het eigen stressveld van intervals.icu is een subjectieve score van 1 tot 4.
+  const stressVal = (r) => r && r.stress > 4 ? r.stress : null;
+  const hasStress = () => DATA.wellness.filter((r) => r.id >= iso(daysAgo(90)) && stressVal(r)).length >= 14;
+  // Stress is opvallend hoog als hij minstens één standaardafwijking (en minstens 8 punten) boven je gemiddelde van de 60 dagen ervoor ligt.
+  function stressNorm(W, day) {
+    const xs = []; for (let i = 1; i <= 60; i++) { const v = stressVal(W.get(shiftDay(day, -i))); if (v) xs.push(v); }
+    if (xs.length < 14) return null; const [m, sd] = meanSd(xs); return { mean: m, high: m + Math.max(sd, 8) };
+  }
+  // De drie waarschuwingstekens van één dag.
+  function signsFor(W, day) {
+    const r = W.get(day) || {}, out = {};
+    const avg = rhrAvg7(W, day);
+    out.rhr = r.restingHR && avg != null ? { bad: r.restingHR >= avg + 5, txt: `${nf(r.restingHR)} bpm (gem. ${nf(avg, 1)})` } : null;
+    const rg = hrvRange(W, day);
+    out.hrv = r.hrv && rg ? { bad: r.hrv < rg.low, txt: `${nf(r.hrv)} ms (ondergrens ${nf(rg.low)})` } : null;
+    if (hasSleepScore()) out.sleep = r.sleepScore ? { bad: r.sleepScore < 60, txt: `slaapscore ${nf(r.sleepScore)}` } : null;
+    else out.sleep = r.sleepSecs ? { bad: r.sleepSecs < 6 * 3600, txt: `${hm(r.sleepSecs)} slaap` } : null;
+    if (hasStress()) { const sn = stressNorm(W, day), v = stressVal(r); out.stress = v && sn ? { bad: v >= sn.high, txt: `stress ${nf(v)} (normaal ${nf(sn.mean)})` } : null; }
+    out.n = ['rhr', 'hrv', 'sleep', 'stress'].filter((k) => out[k]?.bad).length;
+    return out;
+  }
+  function renderWarnings() {
+    const W = wellByDay(), days = []; for (let i = 6; i >= 0; i--) days.push(iso(daysAgo(i)));
+    const sg = days.map((d) => ({ d, ...signsFor(W, d) }));
+    // Alle dagen in een reeks van minstens 2 signaaldagen achter elkaar horen bij de waarschuwing.
+    const inAlarm = new Set(); let alarm = null, alarmFrom = null;
+    for (let i = 0; i < sg.length; i++) {
+      if (sg[i].n < 2) continue; let j = i; while (j + 1 < sg.length && sg[j + 1].n >= 2) j++;
+      if (j > i) { for (let k = i; k <= j; k++) inAlarm.add(sg[k].d); alarm = sg[j].d; alarmFrom = sg[i].d; }
+      i = j;
+    }
+    const signDays = sg.filter((x) => x.n >= 2).length;
+    $('warnText').innerHTML = alarm ? `<strong>Waarschuwing:</strong> ${inAlarm.size === 2 ? 'twee' : nf(inAlarm.size)} signaaldagen achter elkaar, van ${shortDate(parseDay(alarmFrom))} tot en met ${shortDate(parseDay(alarm))}. Je lichaam laat op meerdere manieren zien dat het herstel nodig heeft; een rustige dag of rustdag is verstandig.`
+      : signDays ? `<strong>${nf(signDays)} ${signDays === 1 ? 'signaaldag' : 'signaaldagen'}</strong>, maar niet twee achter elkaar. Houd het in de gaten.` : '<strong>Geen waarschuwingstekens.</strong>';
+    const cell = (x) => !x ? '<span class="c na"><i></i><span>geen meting</span></span>' : `<span class="c${x.bad ? ' bad' : ''}"><i></i><span>${esc(x.txt)}</span></span>`;
+    const sleepLabel = hasSleepScore() ? 'Slaapscore' : 'Slaap', st4 = hasStress();
+    $('warnRows').style.setProperty('--cols', st4 ? 4 : 3);
+    $('warnRows').innerHTML = `<div class="wr head"><span>Dag</span><span>Rustpols</span><span>HRV</span><span>${sleepLabel}</span>${st4 ? '<span>Stress</span>' : ''}<span class="st">Oordeel</span></div>` + [...sg].reverse().map((x) => {
+      const isAlarm = inAlarm.has(x.d);
+      const st = isAlarm ? '<span class="st alarm">waarschuwing</span>' : x.n >= 2 ? '<span class="st sign">signaaldag</span>' : `<span class="st">${x.n ? '1 teken' : 'geen tekens'}</span>`;
+      return `<div class="wr"><span class="d">${esc(parseDay(x.d).toLocaleDateString('nl-NL', { weekday: 'short', day: 'numeric', month: 'short' }))}</span>${cell(x.rhr)}${cell(x.hrv)}${cell(x.sleep)}${st4 ? cell(x.stress) : ''}${st}</div>`;
+    }).join('');
+    $('warnRule').textContent = `Tekens: rustpols 5 slagen of meer boven het gemiddelde van de 7 dagen ervoor, HRV van die nacht onder je normale bereik (je gemiddelde min één standaardafwijking over de 60 dagen ervoor), ${hasSleepScore() ? 'slaapscore onder 60' : 'minder dan 6 uur slaap'}${hasStress() ? ', gemiddelde stress die dag duidelijk hoger dan normaal (minstens één standaardafwijking en 8 punten boven je gemiddelde over de 60 dagen ervoor)' : ''}. Een dag met 2 of meer tekens is een signaaldag; 2 signaaldagen achter elkaar zijn een waarschuwing. Een eigen vuistregel, geen diagnose.`;
+  }
+  function renderReadiness() {
+    const W = wellByDay(), all = realActs('all');
+    // nieuwste dag met herstelgegevens (vandaag of gisteren)
+    const day = [iso(new Date()), iso(daysAgo(1))].find((d) => { const r = W.get(d); return r && (r.hrv || r.restingHR || r.sleepSecs || r.sleepScore); });
+    const parts = []; let score = 0;
+    const part = (label, val, sub, state) => parts.push(`<div><dt><i style="background:${state === 'bad' ? css('--bad') : state === 'mid' ? css('--warn') : state === 'good' ? css('--good') : css('--line')}"></i>${label}</dt><dd>${val}<small>${sub}</small></dd></div>`);
+    if (day) {
+      const r = W.get(day), rg = hrvRange(W, day), avg7 = rhrAvg7(W, day);
+      if (r.hrv && rg) { const st = r.hrv < rg.low ? 'bad' : 'good'; if (st === 'bad') score -= 2; part('HRV afgelopen nacht', `${nf(r.hrv)} ms`, r.hrv < rg.low ? `onder je bereik (${nf(rg.low)}–${nf(rg.high)})` : r.hrv > rg.high ? `boven je bereik (${nf(rg.low)}–${nf(rg.high)})` : `binnen je bereik (${nf(rg.low)}–${nf(rg.high)})`, st); }
+      if (r.sleepScore) { const st = r.sleepScore < 60 ? 'bad' : r.sleepScore < 70 ? 'mid' : 'good'; score -= st === 'bad' ? 2 : st === 'mid' ? 1 : 0; part('Slaapscore', nf(r.sleepScore), r.sleepSecs ? `${hm(r.sleepSecs)} geslapen` : '', st); }
+      else if (r.sleepSecs) { const st = r.sleepSecs < 6 * 3600 ? 'bad' : r.sleepSecs < 6.75 * 3600 ? 'mid' : 'good'; score -= st === 'bad' ? 2 : st === 'mid' ? 1 : 0; part('Slaap', hm(r.sleepSecs), 'afgelopen nacht', st); }
+      if (hasStress()) { const y = iso(daysAgo(1)), ry = W.get(y), sn = stressNorm(W, y);
+        const v = stressVal(ry); if (v && sn) { const st = v >= sn.high ? 'bad' : v >= sn.mean + 4 ? 'mid' : 'good'; score -= st === 'bad' ? 2 : st === 'mid' ? 1 : 0; part('Stress gisteren', nf(v), `normaal ${nf(sn.mean)}`, st); } }
+      if (r.restingHR && avg7 != null) { const d = r.restingHR - avg7, st = d >= 5 ? 'bad' : d >= 3 ? 'mid' : 'good'; score -= st === 'bad' ? 2 : st === 'mid' ? 1 : 0; part('Rustpols', `${nf(r.restingHR)} bpm`, `gemiddeld ${nf(avg7, 1)} de 7 dagen ervoor`, st); }
+    }
+    const load = (f, t) => all.filter((a) => { const k = a.start_date_local.slice(0, 10); return k >= f && k <= t; }).reduce((x, a) => x + (a.icu_training_load || 0), 0);
+    const today = iso(new Date()), acute = load(iso(daysAgo(6)), today), chronic = load(iso(daysAgo(27)), today) / 4;
+    if (chronic > 0) { const ratio = acute / chronic, st = ratio > 1.5 ? 'bad' : ratio > 1.3 ? 'mid' : 'good'; score -= st === 'bad' ? 2 : st === 'mid' ? 1 : 0; part('Belasting 7:28', nf(ratio, 2), `${nf(acute)} deze week tegenover ${nf(chronic)} gemiddeld per week`, st); }
+    let streak = 0, lastRest = null; const byDay = new Map(); for (const a of all) { const k = a.start_date_local.slice(0, 10); if (!byDay.has(k)) byDay.set(k, []); byDay.get(k).push(a); }
+    for (let i = 0; i < 400; i++) { const k = iso(daysAgo(i)), acts = byDay.get(k) || []; if (i === 0 && !acts.length) continue; if (dayKind(acts) === 'training') streak++; else { lastRest = k; break; } }
+    { const st = streak >= 10 ? 'bad' : streak >= 7 ? 'mid' : 'good'; score -= st === 'bad' ? 2 : st === 'mid' ? 1 : 0; part('Laatste rustdag', lastRest ? (lastRest === iso(daysAgo(1)) ? 'gisteren' : lastRest === today ? 'vandaag' : shortDate(parseDay(lastRest))) : '–', streak ? `sindsdien ${streak} ${streak === 1 ? 'dag' : 'dagen'} getraind` : 'geen training sindsdien', st); }
+    const verdict = score <= -4 ? ['Rustig aan', '--bad', 'Meerdere signalen wijzen op vermoeidheid. Een rustdag of een rustige training past vandaag het best.']
+      : score <= -1 ? ['Normaal', '--warn', 'Niet alles is optimaal. Luister naar je lichaam en houd het liever rustig dan zwaar.']
+      : ['Goed hersteld', '--good', 'Je herstelwaarden zijn in orde. Je lichaam is klaar voor training.'];
+    $('readySub').textContent = day ? `Metingen van ${day === today ? 'vandaag' : 'gisteren'}` : 'Geen herstelmeting van vandaag of gisteren';
+    $('ready').innerHTML = `<div class="ready-head"><span class="k">Vandaag</span><span class="v" style="color:${css(verdict[1])}">${verdict[0]}</span><span class="n">${verdict[2]}</span></div><dl class="ready-parts" style="margin:0">${parts.join('')}</dl>`;
+  }
+  function renderLoadRecovery() {
+    const all = realActs('all'), days = []; for (let i = 55; i >= 0; i--) days.push(iso(daysAgo(i)));
+    const idx = new Map(days.map((d, i) => [d, i]));
+    const keys = SPORT_KEYS.filter((k) => all.some((a) => idx.has(a.start_date_local.slice(0, 10)) && sportOf(a.type).key === k && a.icu_training_load));
+    const data = Object.fromEntries(keys.map((k) => [k, Array(days.length).fill(0)]));
+    for (const a of all) { const i = idx.get(a.start_date_local.slice(0, 10)); const k = sportOf(a.type).key; if (i != null && data[k]) data[k][i] += a.icu_training_load || 0; }
+    const W = wellByDay(), hrv = days.map((d) => W.get(d)?.hrv || null);
+    $('lvrSec').hidden = !keys.length && !hrv.some((v) => v);
+    const a = axisStyle();
+    const ds = keys.map((k) => ({ type: 'bar', label: SPORTS[k], data: data[k].map((v) => v || null), backgroundColor: css('--' + k), stack: 'l', yAxisID: 'y', order: 2, borderRadius: 2 }));
+    if (hrv.some((v) => v)) ds.push({ type: 'line', label: 'HRV', data: hrv, borderColor: css('--terra'), backgroundColor: css('--terra'), yAxisID: 'y1', pointRadius: 2, borderWidth: 2, tension: .3, spanGaps: true, order: 1 });
+    makeChart('lvrChart', { data: { labels: days.map((d) => shortDate(parseDay(d))), datasets: ds },
+      options: { maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
+        plugins: { legend: legend(), tooltip: { ...tooltip(), callbacks: { label: (c) => c.parsed.y == null || c.parsed.y === 0 ? '' : c.dataset.label === 'HRV' ? `HRV: ${nf(c.parsed.y)} ms` : `${c.dataset.label}: ${nf(c.parsed.y)}`, footer: stackFooter('l', () => 'Belasting', (t) => nf(t)) } } },
+        scales: { x: { ...xCat(a, 8), stacked: true }, y: { ...a, stacked: true, title: { display: true, text: 'belasting', color: css('--muted') }, ticks: { ...a.ticks, maxTicksLimit: 5 } },
+          y1: { ...a, position: 'right', grid: { display: false }, grace: '10%', title: { display: true, text: 'HRV (ms)', color: css('--muted') }, ticks: { ...a.ticks, maxTicksLimit: 5 } } } } });
+  }
+  function renderRecoveryWeeks() {
+    const W = DATA.wellness, all = realActs('all'), thisMon = mondayOf(new Date()), weeks = [];
+    const cols = [['hrv', 'HRV', (v) => `${nf(v)} ms`, 'up'], ['restingHR', 'Rustpols', (v) => `${nf(v, 1)} bpm`, 'down'], ['sleepSecs', 'Slaap', (v) => hm(v), 'up']];
+    if (W.some((r) => r.sleepScore)) cols.push(['sleepScore', 'Slaapscore', (v) => nf(v), 'up']);
+    if (hasStress()) cols.push(['stress', 'Stress', (v) => nf(v), 'down']);
+    for (let i = 0; i < 12; i++) {
+      const mon = new Date(thisMon); mon.setDate(mon.getDate() - i * 7); const f = iso(mon), sun = new Date(mon); sun.setDate(sun.getDate() + 6); const t = iso(sun);
+      const rows = W.filter((r) => r.id >= f && r.id <= t), w = { f, cur: i === 0 };
+      for (const [k] of cols) { const xs = rows.map((r) => r[k]).filter((v) => v); w[k] = xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null; }
+      w.load = all.filter((a) => { const k = a.start_date_local.slice(0, 10); return k >= f && k <= t; }).reduce((x, a) => x + (a.icu_training_load || 0), 0);
+      w.rest = restStats(all, f, i === 0 ? iso(new Date()) : t).rest;
+      weeks.push(w);
+    }
+    const avgOf = (k) => { const xs = weeks.filter((w) => !w.cur && w[k] != null).map((w) => w[k]); return xs.length ? meanSd(xs) : null; };
+    const stats = Object.fromEntries(cols.map(([k]) => [k, avgOf(k)]));
+    const cls = (k, v, dir) => { const s2 = stats[k]; if (v == null || !s2 || !s2[1]) return ''; const z = (v - s2[0]) / s2[1]; if (Math.abs(z) < 0.75) return ''; return (z > 0) === (dir === 'up') ? 'good' : 'bad'; };
+    $('weekRec').innerHTML = `<thead><tr><th>Week van</th>${cols.map(([, l]) => `<th class="num">${l}</th>`).join('')}<th class="num">Belasting</th><th class="num">Rustdagen</th></tr></thead><tbody>` +
+      weeks.map((w) => `<tr><td>${shortDate(parseDay(w.f))}${w.cur ? ' <span style="color:var(--muted);font-size:.8rem">(loopt)</span>' : ''}</td>${cols.map(([k, , fmt, dir]) => `<td class="num ${cls(k, w[k], dir)}">${w[k] == null ? '–' : fmt(w[k])}</td>`).join('')}<td class="num">${nf(w.load)}</td><td class="num">${nf(w.rest)}</td></tr>`).join('') + '</tbody>';
+  }
+  function renderRestWeeks() {
+    const all = realActs('all'), thisMon = mondayOf(new Date()), weeks = [];
+    for (let i = 11; i >= 0; i--) { const mon = new Date(thisMon); mon.setDate(mon.getDate() - i * 7); const sun = new Date(mon); sun.setDate(sun.getDate() + 6); const to = i === 0 ? iso(new Date()) : iso(sun); weeks.push({ mon, ...restStats(all, iso(mon), to) }); }
+    const full = weeks.slice(0, -1), avg = full.reduce((t, w) => t + w.rest, 0) / full.length, lastW = weeks[weeks.length - 2];
+    $('restText').innerHTML = `Vorige week <strong>${nf(lastW.rest)} ${lastW.rest === 1 ? 'rustdag' : 'rustdagen'}</strong>; gemiddeld ${nf(avg, 1)} per week over de laatste 11 weken. Een rustdag is een dag zonder training, of met alleen een korte wandeling.`;
+    const a = axisStyle();
+    makeChart('restChart', { type: 'bar', data: { labels: weeks.map((w) => shortDate(w.mon)), datasets: [
+        { label: 'Rustdag', data: weeks.map((w) => w.rest - w.walkRest), backgroundColor: css('--walk'), stack: 'r', borderRadius: 2 },
+        { label: 'Alleen een korte wandeling', data: weeks.map((w) => w.walkRest), backgroundColor: alpha(css('--walk'), .45), stack: 'r', borderRadius: 2 }] },
+      options: { maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
+        plugins: { legend: legend(), tooltip: { ...tooltip(), callbacks: { title: (c) => `Week van ${c[0].label}${c[0].dataIndex === 11 ? ' (loopt nog)' : ''}`, label: (c) => c.parsed.y ? `${c.dataset.label}: ${c.parsed.y}` : '', footer: stackFooter('r', () => 'Rustdagen', (t) => nf(t)) } } },
+        scales: { x: { ...xCat(a, 6), stacked: true }, y: { ...a, stacked: true, min: 0, max: 7, ticks: { ...a.ticks, stepSize: 1 } } } } });
+  }
+
   /* ---------- NU ---------- */
   function renderNowTab() {
     const all = realActs('all');
@@ -1392,17 +1624,9 @@ button.fact { cursor: pointer; } button.fact:hover { border-color: var(--terra);
     const hasFit = DATA.wellness.some((w) => w.ctl != null);
     $('heroSec').hidden = !hasFit; $('pmcSec').hidden = !hasFit;
     if (hasFit) { renderHero(); renderPMC(); }
-    const runs = realActs('run'), rides = realActs('ride');
+    const runs = realActs('run');
     $('runRow').hidden = !runs.length;
     if (runs.length) { renderRamp(runs); renderEfficiency(runs); }
-    $('rideTrendSec').hidden = !rides.length;
-    if (rides.length) rideTrend(rides);
-    const hasZones = renderZones();
-    $('zoneSec').hidden = !hasZones;
-    $('trendRow').hidden = !hasZones && !rides.length; $('trendRow').classList.toggle('single', !(hasZones && rides.length));
-    const hasW = DATA.wellness.some((w) => w.hrv || w.restingHR || w.sleepSecs);
-    $('healthBody').hidden = !hasW && !hasFit;
-    if (hasW || hasFit) { renderWellness(); renderHealthTrend(); }
     weekVolume('now-vol', all);
   }
   // Periode voor het blok bovenaan Nu: de afgelopen 7 dagen, of deze kalenderweek (maandag t/m zondag).
@@ -1465,22 +1689,24 @@ button.fact { cursor: pointer; } button.fact:hover { border-color: var(--terra);
   function gearList(p, acts, ctl, c) {
     const now = thisYear(), g = new Map();
     for (const a of acts) {
-      const nm = gearName(a), id = nm ? nm.toLowerCase() : a.gear_id; if (!id || isVirtual(a)) continue;
-      const e = g.get(id) || { id, gid: a.gear_id, name: nm || a.gear_id, km: 0, perKm: 0, perN: 0, n: 0, first: a.start_date_local, last: a.start_date_local, recent: 0 };
+      if (isVirtual(a)) continue;
+      const nm = gearName(a), id = nm ? gearKey(nm) : a.gear_id || '__none';
+      const e = g.get(id) || { id, gid: a.gear_id, none: id === '__none', name: id === '__none' ? (c.key === 'ride' ? 'Zonder fiets' : 'Zonder schoenen') : GEARDISPLAY.get(id) || nm || a.gear_id, km: 0, perKm: 0, perN: 0, n: 0, first: a.start_date_local, last: a.start_date_local, recent: 0 };
       const km = (a.distance || 0) / 1000; e.km += km; e.n++;
       if (inPeriod(a, ctl)) { e.perKm += km; e.perN++; }
       if (a.start_date_local < e.first) e.first = a.start_date_local; if (a.start_date_local > e.last) e.last = a.start_date_local;
       if (a.start_date_local >= iso(daysAgo(56))) e.recent += km;
       g.set(id, e);
     }
-    for (const e of g.values()) { const info = (e.gid && GEAR.get(e.gid)) || gearInfo(e.name); if (info) { e.retired = !!info.retired; if (info.distance > e.km * 1000) e.km = info.distance / 1000; } if (e.retired == null) e.retired = e.last < iso(daysAgo(c.activeDays)); }
-    const used = [...g.values()].filter((e) => e.perN > 0).sort((a, b) => b.perKm - a.perKm);
-    $(p + '-gearSec').hidden = !g.size;
+    for (const e of g.values()) { if (e.none) { e.retired = false; continue; } const info = (e.gid && GEAR.get(e.gid)) || gearInfo(e.name); if (info) { e.retired = !!info.retired; if (info.distance > e.km * 1000) e.km = info.distance / 1000; } if (e.retired == null) e.retired = e.last < iso(daysAgo(c.activeDays)); }
+    const used = [...g.values()].filter((e) => e.perN > 0).sort((a, b) => (a.none - b.none) || b.perKm - a.perKm);
+    $(p + '-gearSec').hidden = ![...g.values()].some((e) => !e.none);
     if (!g.size) return;
     const live = ctl.all || ctl.y === now, limit = c.limit ? S.shoeKm : null;
     $(p + '-gearSub').textContent = ctl.all ? 'Kilometers over alle jaren' : `Kilometers in ${ctl.y}${ctl.upTo ? ' tot nu toe' : ''}` + (limit && live ? `, balk is de levensduur t.o.v. ${nf(limit)} km` : '');
     const maxPer = Math.max(1, ...used.map((e) => e.perKm));
     $(p + '-gear').innerHTML = used.map((e) => {
+      if (e.none) return `<div class="gear-item none"><div class="nm">${esc(e.name)}<small>${nf(e.perN)} ${c.word} zonder gekoppelde ${c.key === 'ride' ? 'fiets' : 'schoenen'}. Koppel ze in intervals.icu, of stel daar per sport een standaard in.</small></div><div class="bar" role="img" aria-label="${nf(e.perKm)} km"><span style="width:${Math.min(100, e.perKm / maxPer * 100)}%;background:var(--muted)"></span></div><div class="km">${nf(e.perKm)} km</div></div>`;
       let note = ctl.all ? `sinds ${shortDate(parseDay(e.first))} ${e.first.slice(0, 4)}, ${nf(e.n)} keer` : `${nf(e.perN)} keer in ${ctl.y}, totaal ${nf(e.km)} km`;
       if (e.retired) note += ', niet meer in gebruik';
       let pct = e.perKm / maxPer, cls = c.key === 'ride' ? 'ride' : '', aria = `${nf(e.perKm)} km`;
@@ -2026,7 +2252,7 @@ button.fact { cursor: pointer; } button.fact:hover { border-color: var(--terra);
   function showError(code) {
     const msg = {
       AUTH: 'intervals.icu weigert deze key. Controleer je API-key en je atleet-ID: gebruik 0 voor je eigen account, of je ID inclusief de i, zoals i123456.',
-      NETWORK_DIRECT: 'De browser blokkeert het directe verzoek naar intervals.icu. Start serve.py uit dezelfde map (python3 serve.py) en open daarna http://localhost:8787.',
+      NETWORK_DIRECT: 'Je hebt het dashboard als bestand geopend, en dan blokkeert de browser het verzoek naar intervals.icu. Start serve.py uit dezelfde map (python serve.py) en open daarna http://localhost:8787 in je browser.',
       NETWORK_PROXY: 'De lokale server reageert niet. Controleer of serve.py nog draait in je terminal.',
       RATE: 'intervals.icu vraagt om even rustig aan te doen. Probeer het over een minuut opnieuw.',
     }[code] || `Gegevens ophalen is mislukt (${code}). Probeer het over een paar minuten opnieuw.`;
