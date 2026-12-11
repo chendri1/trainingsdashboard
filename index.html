@@ -557,8 +557,9 @@ button.fact { cursor: pointer; } button.fact:hover { border-color: var(--terra);
       <button class="btn" id="forgetBtn" hidden>Key vergeten</button>
     </div>
     <h3>Geschiedenis van vóór intervals.icu</h3>
-    <p>Voeg eenmalig je Strava-export (activities.csv) toe. Het dashboard gebruikt die alleen voor activiteiten die intervals.icu zelf niet heeft. Het bestand blijft op deze computer.</p>
+    <p>Voeg eenmalig je Strava-export (activities.csv) toe. Met intervals.icu vult het dashboard daarmee aan wat intervals.icu zelf niet heeft. Geen intervals.icu? Dan kun je het dashboard ook alleen met deze export bekijken; herstel en vorm ontbreken dan, en bijwerken doe je met een nieuwe export. Het bestand blijft op dit apparaat.</p>
     <div class="buttons">
+      <button class="btn primary" id="csvOnlyBtn" hidden>Alleen met deze export bekijken</button>
       <label class="btn" for="csvInput" tabindex="0" id="csvLabel">Strava-export kiezen</label>
       <input type="file" id="csvInput" accept=".csv,text/csv" hidden>
       <button class="btn" id="csvClearBtn" hidden>Export verwijderen</button>
@@ -694,12 +695,12 @@ button.fact { cursor: pointer; } button.fact:hover { border-color: var(--terra);
   const STORE = 'icuDash.settings', KEYSTORE = 'icuDash.key', ACTSTORE = 'icuDash.activities', HISTSTORE = 'icuDash.history';
   const TABS = ['nu', 'herstel', 'fietsen', 'hardlopen', 'wandelen', 'records', 'sportmix'];
   const S = { key: '', athlete: '0', remember: false, days: 90, refreshMin: 30, mode: 'api', easyHR: 150, shoeKm: 800,
-              metric: 'hours', mix: 'pct', mixSport: 'all', otherSport: '', health: 'hrv', tab: 'nu', years: {}, heatOff: [], zoneSport: 'all', wkMode: '7d' };
+              metric: 'hours', mix: 'pct', mixSport: 'all', otherSport: '', csvOnly: false, health: 'hrv', tab: 'nu', years: {}, heatOff: [], zoneSport: 'all', wkMode: '7d' };
   let DATA = null, HISTCSV = null, timer = null, lastLoad = 0, dirty = new Set(TABS), GEAR = new Map(), GEARBYNAME = new Map(), GEARGUESS = new Map(), COMMUTE = new Map(), GEARNAMES = {}, GEARFILL = new Map(), GEARALIAS = new Map(), GEARDISPLAY = new Map(), MOVFIX = [];
   const charts = {};
 
   /* ---------- settings ---------- */
-  const PERSIST = ['otherSport', 'mixSport', 'athlete', 'days', 'refreshMin', 'remember', 'easyHR', 'shoeKm', 'metric', 'mix', 'health', 'heatOff', 'zoneSport', 'wkMode'];
+  const PERSIST = ['csvOnly', 'otherSport', 'mixSport', 'athlete', 'days', 'refreshMin', 'remember', 'easyHR', 'shoeKm', 'metric', 'mix', 'health', 'heatOff', 'zoneSport', 'wkMode'];
   function loadSettings() {
     try {
       const s = JSON.parse(localStorage.getItem(STORE) || '{}');
@@ -847,6 +848,7 @@ button.fact { cursor: pointer; } button.fact:hover { border-color: var(--terra);
     $('csvClearBtn').hidden = !has;
     $('csvStatus').textContent = has ? `${nf(HISTCSV.acts.length)} activiteiten, ${shortDate(parseDay(HISTCSV.first))} ${HISTCSV.first.slice(0, 4)} t/m ${shortDate(parseDay(HISTCSV.last))} ${HISTCSV.last.slice(0, 4)}` : '';
     $('csvLabel').textContent = has ? 'Andere export kiezen' : 'Strava-export kiezen';
+    $('csvOnlyBtn').hidden = !has || (S.mode === 'csv' && !!DATA);
   }
   // Per activiteit samenvoegen: een activiteit uit de export telt alleen mee als intervals.icu
   // rond hetzelfde starttijdstip (binnen 10 minuten) geen eigen, volledige versie heeft.
@@ -1041,6 +1043,13 @@ button.fact { cursor: pointer; } button.fact:hover { border-color: var(--terra);
     if (ss?.lthr > 100) return Math.round(ss.lthr * .85);
     return null;
   }
+  // Alleen de Strava-export: geen herstel, geen belasting, geen snelste stukken; wel alles wat in de export staat.
+  function csvData() {
+    if (!HISTCSV?.acts?.length) throw new Error('NOCSV');
+    setGear([]);
+    const acts = HISTCSV.acts.map((a) => ({ ...a })); markClimbs(acts);
+    return { athlete: { name: 'Strava-export' }, wellness: [], activities: acts.sort((a, b) => b.start_date_local.localeCompare(a.start_date_local)), fromCsv: acts.length, csvTotal: acts.length, pace: null };
+  }
   function buildData(ath, wellness, acts, pace, gear) {
     S.easyHR = runEasy(ath) || 150;
     setGear(gear);
@@ -1185,7 +1194,8 @@ button.fact { cursor: pointer; } button.fact:hover { border-color: var(--terra);
   for (const [tab, c] of Object.entries(SPORT_CFG)) $(tab).innerHTML = sportTabHTML(c);
 
   function showTab(name, push = true) {
-    if (!TABS.includes(name)) name = 'nu';
+    $('t-herstel').hidden = S.mode === 'csv';
+    if (!TABS.includes(name) || (name === 'herstel' && S.mode === 'csv')) name = 'nu';
     S.tab = name;
     for (const t of TABS) { $(t).hidden = t !== name; $('t-' + t).setAttribute('aria-selected', String(t === name)); $('t-' + t).tabIndex = t === name ? 0 : -1; }
     $('moreBtn').classList.toggle('on', name === 'records' || name === 'sportmix'); $('moreMenu').hidden = true; $('moreBtn').setAttribute('aria-expanded', 'false');
@@ -1202,7 +1212,7 @@ button.fact { cursor: pointer; } button.fact:hover { border-color: var(--terra);
   }
   function renderAll() {
     if (!DATA) return;
-    $('who').textContent = (DATA.athlete?.name || 'Verbonden met intervals.icu') + (S.mode === 'demo' ? ' (voorbeelddata)' : '');
+    $('who').textContent = S.mode === 'csv' ? '' : (DATA.athlete?.name || 'Verbonden met intervals.icu') + (S.mode === 'demo' ? ' (voorbeelddata)' : '');
     updateCheckBtn(); renderYearStrip();
     $('todayLbl').textContent = new Date().toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' });
     dirty = new Set(TABS); renderTab(S.tab); dirty.delete(S.tab);
@@ -2502,6 +2512,7 @@ button.fact { cursor: pointer; } button.fact:hover { border-color: var(--terra);
       AUTH: 'intervals.icu weigert deze key. Controleer je API-key en je atleet-ID: gebruik 0 voor je eigen account, of je ID inclusief de i, zoals i123456.',
       NETWORK_DIRECT: location.protocol === 'file:' ? 'Je hebt het dashboard als bestand geopend, en dan blokkeert de browser het verzoek naar intervals.icu. Start serve.py uit dezelfde map (python serve.py) en open daarna http://localhost:8787 in je browser.' : 'intervals.icu is nu niet bereikbaar. Controleer je internetverbinding en probeer het zo opnieuw.',
       NETWORK_PROXY: 'De lokale server reageert niet. Controleer of serve.py nog draait in je terminal.',
+      NOCSV: 'Kies eerst je Strava-export (activities.csv).',
       RATE: 'intervals.icu vraagt om even rustig aan te doen. Probeer het over een minuut opnieuw.',
     }[code] || `Gegevens ophalen is mislukt (${code}). Probeer het over een paar minuten opnieuw.`;
     $('error').textContent = msg; $('error').hidden = false;
@@ -2514,12 +2525,12 @@ button.fact { cursor: pointer; } button.fact:hover { border-color: var(--terra);
     $('error').hidden = true; $('refreshBtn').disabled = true; $('connectBtn').disabled = true;
     if (!quiet) $('updated').textContent = 'Gegevens ophalen…';
     try {
-      if (S.mode === 'demo') BESTS = null;
-      DATA = S.mode === 'demo' ? demoData() : await fetchAll(full);
+      if (S.mode !== 'api') BESTS = null;
+      DATA = S.mode === 'demo' ? demoData() : S.mode === 'csv' ? csvData() : await fetchAll(full);
       lastLoad = Date.now();
       showDash();
       const t = new Date().toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' });
-      $('updated').textContent = S.mode === 'demo' ? 'Voorbeelddata' : `Bijgewerkt om ${t}${S.refreshMin ? `, ververst elke ${S.refreshMin} min` : ''}`;
+      $('updated').textContent = S.mode === 'demo' ? 'Voorbeelddata' : S.mode === 'csv' ? `Strava-export t/m ${shortDate(parseDay(HISTCSV.last))} ${HISTCSV.last.slice(0, 4)}` : `Bijgewerkt om ${t}${S.refreshMin ? `, ververst elke ${S.refreshMin} min` : ''}`;
       schedule();
     } catch (e) {
       console.error(e);
@@ -2543,10 +2554,12 @@ button.fact { cursor: pointer; } button.fact:hover { border-color: var(--terra);
     if (newAthlete !== S.athlete) try { localStorage.removeItem(ACTSTORE); } catch (e) {}
     S.key = $('keyInput').value.trim(); S.athlete = newAthlete;
     S.refreshMin = +$('refreshInput').value; S.remember = $('rememberInput').checked; S.mode = 'api'; readPrefs();
+    S.csvOnly = false;
     if (!S.key) { $('error').textContent = 'Vul eerst je API-key in.'; $('error').hidden = false; $('keyInput').focus(); return; }
     saveSettings(); load();
   });
-  $('demoBtn').addEventListener('click', () => { S.mode = 'demo'; readPrefs(); load(); });
+  $('csvOnlyBtn').addEventListener('click', () => { S.mode = 'csv'; S.csvOnly = true; saveSettings(); load(); });
+  $('demoBtn').addEventListener('click', () => { S.csvOnly = false; S.mode = 'demo'; readPrefs(); load(); });
   $('csvLabel').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('csvInput').click(); } });
   $('csvInput').addEventListener('change', async (e) => {
     const f = e.target.files[0]; if (!f) return;
@@ -2555,11 +2568,11 @@ button.fact { cursor: pointer; } button.fact:hover { border-color: var(--terra);
       HISTCSV = parseStravaCSV(await f.text());
       try { localStorage.setItem(HISTSTORE, JSON.stringify(HISTCSV)); }
       catch (err) { $('error').textContent = 'De export is ingelezen maar te groot om te bewaren; kies hem na herladen opnieuw.'; $('error').hidden = false; }
-      syncCsvUI(); if (DATA && S.mode === 'api') load();
+      syncCsvUI(); if (DATA && (S.mode === 'api' || S.mode === 'csv')) load();
     } catch (err) { $('csvStatus').textContent = ''; $('error').textContent = `Inlezen mislukt: ${err.message}.`; $('error').hidden = false; }
     e.target.value = '';
   });
-  $('csvClearBtn').addEventListener('click', () => { HISTCSV = null; try { localStorage.removeItem(HISTSTORE); } catch (e) {} syncCsvUI(); if (DATA && S.mode === 'api') load(); });
+  $('csvClearBtn').addEventListener('click', () => { HISTCSV = null; try { localStorage.removeItem(HISTSTORE); } catch (e) {} if (S.mode === 'csv') { S.csvOnly = false; saveSettings(); location.reload(); return; } syncCsvUI(); if (DATA && S.mode === 'api') load(); });
   $('reloadAllBtn').addEventListener('click', () => { if (S.mode === 'api') load({ full: true }); });
   $('forgetBtn').addEventListener('click', () => { S.key = ''; S.remember = false; saveSettings(); try { localStorage.removeItem(ACTSTORE); } catch (e) {} syncForm(); $('keyInput').focus(); });
   $('refreshBtn').addEventListener('click', () => load());
@@ -2633,6 +2646,7 @@ button.fact { cursor: pointer; } button.fact:hover { border-color: var(--terra);
   loadSettings(); syncForm();
   S.tab = TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'nu';
   if (S.key) { S.mode = 'api'; const shown = instantOpen(); load({ quiet: shown }); }
+  else if (S.csvOnly && HISTCSV?.acts?.length) { S.mode = 'csv'; load(); }
 })();
 </script>
 </body>
