@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Trainingsdashboard</title>
+<meta name="theme-color" content="#0E1A1C">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Training">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
@@ -458,15 +466,11 @@ button.fact { cursor: pointer; } button.fact:hover { border-color: var(--terra);
   </header>
 
   <section class="connect" id="connect" aria-labelledby="connectTitle">
-    <h2 id="connectTitle">Verbinden</h2>
-    <div class="field"><label for="sourceInput">Bron van je gegevens</label>
-      <select id="sourceInput"><option value="icu">intervals.icu</option><option value="garmin">Garmin Connect (Personal API)</option></select></div>
-    <p data-src="icu">Je API-key vind je op intervals.icu onder Settings, helemaal onderaan bij Developer. De key gaat alleen van jouw browser naar intervals.icu.</p>
-    <p data-src="garmin" hidden>Maak een Personal API-key aan in Garmin Connect op het web. Het dashboard wisselt die via serve.py om voor een token dat 24 uur geldig is. De key gaat alleen van jouw computer naar Garmin. Werkt alleen via serve.py (http://localhost:8787).</p>
-    <div class="field" data-src="icu"><label for="keyInput">API-key</label><input id="keyInput" type="password" autocomplete="off" spellcheck="false"></div>
-    <div class="field" data-src="garmin" hidden><label for="gkeyInput">Garmin API-key</label><input id="gkeyInput" type="password" autocomplete="off" spellcheck="false"></div>
+    <h2 id="connectTitle">Verbinden met intervals.icu</h2>
+    <p>Je API-key vind je op intervals.icu onder Settings, helemaal onderaan bij Developer. De key gaat alleen van jouw browser naar intervals.icu.</p>
+    <div class="field"><label for="keyInput">API-key</label><input id="keyInput" type="password" autocomplete="off" spellcheck="false"></div>
     <div class="row">
-      <div class="field" data-src="icu"><label for="athleteInput">Atleet-ID</label><input id="athleteInput" type="text" value="0" spellcheck="false"><span class="hint">0 betekent: het account van deze key</span></div>
+      <div class="field"><label for="athleteInput">Atleet-ID</label><input id="athleteInput" type="text" value="0" spellcheck="false"><span class="hint">0 betekent: het account van deze key</span></div>
       <div class="field"><label for="refreshInput">Automatisch verversen</label>
         <select id="refreshInput"><option value="0">Uit</option><option value="5">Elke 5 minuten</option><option value="15" selected>Elke 15 minuten</option><option value="30">Elke 30 minuten</option></select></div>
     </div>
@@ -481,8 +485,8 @@ button.fact { cursor: pointer; } button.fact:hover { border-color: var(--terra);
       <button class="btn" id="reloadAllBtn" hidden>Alle activiteiten opnieuw ophalen</button>
       <button class="btn" id="forgetBtn" hidden>Key vergeten</button>
     </div>
-    <h3>Strava-export (optioneel)</h3>
-    <p>Voeg eenmalig je Strava-export (activities.csv) toe. Het dashboard gebruikt die voor activiteiten die je bron zelf niet heeft, en bij Garmin ook voor fietsen en schoenen. Het bestand blijft op deze computer.</p>
+    <h3>Geschiedenis van vóór intervals.icu</h3>
+    <p>Voeg eenmalig je Strava-export (activities.csv) toe. Het dashboard gebruikt die alleen voor activiteiten die intervals.icu zelf niet heeft. Het bestand blijft op deze computer.</p>
     <div class="buttons">
       <label class="btn" for="csvInput" tabindex="0" id="csvLabel">Strava-export kiezen</label>
       <input type="file" id="csvInput" accept=".csv,text/csv" hidden>
@@ -618,15 +622,15 @@ button.fact { cursor: pointer; } button.fact:hover { border-color: var(--terra);
 (() => {
   'use strict';
   const $ = (id) => document.getElementById(id);
-  const STORE = 'icuDash.settings', KEYSTORE = 'icuDash.key', ACTSTORE = 'icuDash.activities', HISTSTORE = 'icuDash.history', GKEYSTORE = 'icuDash.gkey', GACTSTORE = 'icuDash.garminActs', GWELSTORE = 'icuDash.garminWell';
+  const STORE = 'icuDash.settings', KEYSTORE = 'icuDash.key', ACTSTORE = 'icuDash.activities', HISTSTORE = 'icuDash.history';
   const TABS = ['nu', 'herstel', 'fietsen', 'hardlopen', 'wandelen', 'records', 'sportmix'];
   const S = { key: '', athlete: '0', remember: false, days: 90, refreshMin: 15, mode: 'api', easyHR: 150, shoeKm: 800,
-              metric: 'hours', mix: 'pct', source: 'icu', gkey: '', health: 'hrv', tab: 'nu', years: {}, heatOff: [], zoneSport: 'all', wkMode: '7d' };
+              metric: 'hours', mix: 'pct', health: 'hrv', tab: 'nu', years: {}, heatOff: [], zoneSport: 'all', wkMode: '7d' };
   let DATA = null, HISTCSV = null, timer = null, lastLoad = 0, dirty = new Set(TABS), GEAR = new Map(), GEARBYNAME = new Map(), GEARGUESS = new Map(), COMMUTE = new Map(), GEARNAMES = {}, GEARFILL = new Map(), GEARALIAS = new Map(), GEARDISPLAY = new Map(), MOVFIX = [];
   const charts = {};
 
   /* ---------- settings ---------- */
-  const PERSIST = ['source', 'athlete', 'days', 'refreshMin', 'remember', 'easyHR', 'shoeKm', 'metric', 'mix', 'health', 'heatOff', 'zoneSport', 'wkMode'];
+  const PERSIST = ['athlete', 'days', 'refreshMin', 'remember', 'easyHR', 'shoeKm', 'metric', 'mix', 'health', 'heatOff', 'zoneSport', 'wkMode'];
   function loadSettings() {
     try {
       const s = JSON.parse(localStorage.getItem(STORE) || '{}');
@@ -635,7 +639,7 @@ button.fact { cursor: pointer; } button.fact:hover { border-color: var(--terra);
       if (!Array.isArray(S.heatOff)) S.heatOff = [];
       try { GEARNAMES = JSON.parse(localStorage.getItem('icuDash.gearNames') || '{}') || {}; } catch (e) { GEARNAMES = {}; }
       try { indexedDB.deleteDatabase('icuDash'); } catch (e) { /* opgeslagen kaartroutes van de oude kaart opruimen */ }
-      if (S.remember) { S.key = localStorage.getItem(KEYSTORE) || ''; S.gkey = localStorage.getItem(GKEYSTORE) || ''; }
+      if (S.remember) S.key = localStorage.getItem(KEYSTORE) || '';
       const h = localStorage.getItem(HISTSTORE); if (h) { HISTCSV = JSON.parse(h); if (!HISTCSV?.acts?.length || HISTCSV.acts[0].src !== 'csv') HISTCSV = null; }
       if (HISTCSV && HISTCSV.v !== 2) {
         for (const a of HISTCSV.acts) a.start_date_local = utcStampToLocal(a.start_date_local);
@@ -649,7 +653,6 @@ button.fact { cursor: pointer; } button.fact:hover { border-color: var(--terra);
     try {
       localStorage.setItem(STORE, JSON.stringify(Object.fromEntries(PERSIST.map((k) => [k, S[k]]))));
       if (S.remember && S.key) localStorage.setItem(KEYSTORE, S.key); else localStorage.removeItem(KEYSTORE);
-      if (S.remember && S.gkey) localStorage.setItem(GKEYSTORE, S.gkey); else localStorage.removeItem(GKEYSTORE);
     } catch (e) { /* negeren */ }
   }
 
@@ -885,7 +888,7 @@ button.fact { cursor: pointer; } button.fact:hover { border-color: var(--terra);
 
   /* ---------- API ---------- */
   // Geopend via serve.py (een webadres): verzoeken gaan via die server. Direct geopend bestand (file://): rechtstreeks, wat de browser meestal blokkeert.
-  // Alleen op je eigen computer (serve.py) is er een doorgeefserver; op GitHub Pages of als bestand gaat intervals.icu rechtstreeks.
+  // Alleen op je eigen computer (serve.py) is er een doorgeefserver; op GitHub Pages gaat het rechtstreeks naar intervals.icu.
   const isLocalServer = () => /^https?:$/.test(location.protocol) && /^(localhost|127\.0\.0\.1|\[::1\]|::1)$/.test(location.hostname);
   const apiBase = () => isLocalServer() ? '' : 'https://intervals.icu';
   async function apiRaw(path, params = {}) {
@@ -919,7 +922,6 @@ button.fact { cursor: pointer; } button.fact:hover { border-color: var(--terra);
   }
   function setGear(list) { GEAR = new Map(list.map((g) => [g.id, g])); GEARBYNAME = new Map(list.filter((g) => g.name).map((g) => [g.name.toLowerCase(), g])); }
   async function fetchAll(forceFull = false) {
-    if (S.source === 'garmin') return fetchGarmin(forceFull);
     const newest = iso(new Date()), wOldest = iso(daysAgo(Math.max(S.days, 400)));
     const [ath, wel, acts, pace, gear] = await Promise.allSettled([
       api(''), api('/wellness', { oldest: wOldest, newest }), fetchActivities(forceFull), api('/pace-curves', { curves: '84d', type: 'Run' }), api('/gear'),
@@ -930,131 +932,6 @@ button.fact { cursor: pointer; } button.fact:hover { border-color: var(--terra);
     guessGearNames(acts.value); fillGearFromCsv(acts.value); mapCommutes(acts.value); fixMovingTimes(acts.value);
     return { athlete: ath.status === 'fulfilled' ? ath.value : null, wellness: wel.value || [], activities: merged.acts.sort((a, b) => b.start_date_local.localeCompare(a.start_date_local)),
       fromCsv: merged.fromCsv || 0, csvTotal: merged.csvTotal || 0, pace: pace.status === 'fulfilled' ? pace.value : null };
-  }
-
-  /* ---------- Garmin Connect Personal API (via serve.py) ---------- */
-  let GTOKEN = null;
-  // Via serve.py op je computer, anders rechtstreeks proberen (lukt alleen als Garmin dat vanuit de browser toestaat).
-  const gBase = () => isLocalServer() ? '/garmin' : 'https://personal.connectapi.garmin.com';
-  async function gToken(force) {
-    if (!force && GTOKEN && GTOKEN.exp - Date.now() > 3600e3) return GTOKEN.t;
-    let r;
-    try { r = await fetch(gBase() + (isLocalServer() ? '/token' : '/personalapitoken-service/personal-api/personal-api-key/token'), { method: 'POST', headers: { Authorization: 'ApiKey ' + S.gkey } }); }
-    catch (e) { throw new Error(isLocalServer() ? 'NETWORK_PROXY' : 'GARMIN_DIRECT'); }
-    if (r.status === 404 || r.status === 501) throw new Error('GARMIN_OLDSERVE');
-    if (r.status === 400 || r.status === 401 || r.status === 403) throw new Error('GAUTH');
-    if (r.status === 429) throw new Error('RATE');
-    if (!r.ok) throw new Error('Garmin ' + r.status);
-    const t = (await r.text()).trim().replace(/^"|"$/g, '');
-    let exp = Date.now() + 20 * 3600e3;
-    try { const b = t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'); exp = JSON.parse(atob(b + '==='.slice((b.length + 3) % 4))).exp * 1000 || exp; } catch (e) { /* geen JWT: 20 uur aanhouden */ }
-    GTOKEN = { t, exp }; return t;
-  }
-  async function gapi(path, params = {}, retry = true) {
-    const t = await gToken(), qs = new URLSearchParams(params).toString();
-    let r;
-    try { r = await fetch(`${gBase()}${path}${qs ? '?' + qs : ''}`, { headers: { Authorization: 'Bearer ' + t, Accept: 'application/json' } }); }
-    catch (e) { throw new Error(isLocalServer() ? 'NETWORK_PROXY' : 'GARMIN_DIRECT'); }
-    if (r.status === 401 && retry) { GTOKEN = null; return gapi(path, params, false); }
-    if (r.status === 401 || r.status === 403) throw new Error('GAUTH');
-    if (r.status === 429) throw new Error('RATE');
-    if (r.status === 204 || r.status === 404) return null;
-    if (!r.ok) throw new Error('Garmin ' + r.status);
-    const txt = await r.text(); return txt ? JSON.parse(txt) : null;
-  }
-  // Garmin-sporttypes omzetten naar de namen die de rest van het dashboard kent.
-  const GTYPES = [[/virtual_run|indoor_running|treadmill/, 'VirtualRun'], [/trail_running/, 'TrailRun'], [/running/, 'Run'], [/virtual_ride|indoor_cycling/, 'VirtualRide'],
-    [/gravel/, 'GravelRide'], [/mountain_biking/, 'MountainBikeRide'], [/e_bike|e_mountain/, 'EBikeRide'], [/cycling|biking|bmx/, 'Ride'], [/hiking/, 'Hike'], [/walking/, 'Walk'],
-    [/swim/, 'Swim'], [/strength/, 'WeightTraining'], [/yoga/, 'Yoga'], [/pilates/, 'Pilates'], [/boulder|climb/, 'RockClimbing'], [/rowing/, 'Rowing'], [/kayak/, 'Kayaking'],
-    [/squash/, 'Squash'], [/padel/, 'Padel'], [/tennis/, 'Tennis'], [/skat/, 'IceSkate'], [/ski/, 'AlpineSki'], [/hiit|cardio|fitness_equipment|elliptical|stair/, 'Workout']];
-  const gType = (k = '') => (GTYPES.find(([re]) => re.test(k)) || [])[1] || k.replace(/(^|_)(\w)/g, (_, __, c) => c.toUpperCase()) || 'Workout';
-  const gStamp = (v) => v ? String(v).replace(' ', 'T').slice(0, 19) : null;
-  function gAct(g) {
-    const type = gType(g.activityType?.typeKey), zones = [1, 2, 3, 4, 5].map((i) => g['hrTimeInZone_' + i]);
-    const o = { id: String(g.activityId), start_date: g.startTimeGMT ? gStamp(g.startTimeGMT) + 'Z' : null, start_date_local: gStamp(g.startTimeLocal), type, name: g.activityName || '',
-      moving_time: Math.round(g.movingDuration || g.duration || 0), elapsed_time: Math.round(g.elapsedDuration || g.duration || 0), distance: g.distance || 0,
-      total_elevation_gain: g.elevationGain, average_heartrate: g.averageHR, max_heartrate: g.maxHR, icu_training_load: g.activityTrainingLoad != null ? Math.round(g.activityTrainingLoad) : null,
-      icu_average_watts: g.avgPower, icu_weighted_avg_watts: g.normPower, average_speed: g.averageSpeed, calories: g.calories, source: 'GARMIN',
-      commute: g.eventType?.typeKey === 'transportation' || undefined, trainer: /Virtual/.test(type) || undefined,
-      average_temp: g.minTemperature != null && g.maxTemperature != null ? (g.minTemperature + g.maxTemperature) / 2 : undefined,
-      average_cadence: g.averageRunningCadenceInStepsPerMinute || g.averageBikingCadenceInRevPerMinute || undefined, aerobic_te: g.aerobicTrainingEffect };
-    if (zones.some((z) => z > 0)) o.icu_hr_zone_times = zones.map((z) => Math.round(z || 0));
-    for (const k of Object.keys(o)) if (o[k] == null) delete o[k];
-    return o;
-  }
-  async function gActivities(forceFull) {
-    let cache = null;
-    if (!forceFull) try { cache = JSON.parse(localStorage.getItem(GACTSTORE) || 'null'); if (cache?.v !== 1) cache = null; } catch (e) { cache = null; }
-    const fresh = cache && Date.now() - cache.full < 24 * 3600e3, from = fresh ? iso(daysAgo(45)) : null, out = [];
-    if (!fresh) $('updated').textContent = 'Je volledige Garmin-geschiedenis ophalen, dit kan even duren…';
-    for (let start = 0, page = 0; page < 300; page++, start += 100) {
-      const params = { start, limit: 100, sortOrder: 'desc' }; if (from) params.startDate = from;
-      const res = await gapi('/activitylist-service/activities/search/activities', params);
-      const list = Array.isArray(res) ? res : res?.activityList || res?.data || [];
-      out.push(...list.map(gAct).filter((a) => a.start_date_local));
-      if (!fresh && page % 3 === 2) $('updated').textContent = `Garmin-geschiedenis ophalen… ${out.length} activiteiten`;
-      if (list.length < 100) break;
-    }
-    const acts = fresh ? [...out, ...cache.acts.filter((a) => a.start_date_local.slice(0, 10) < from)] : out;
-    try { localStorage.setItem(GACTSTORE, JSON.stringify({ v: 1, full: fresh ? cache.full : Date.now(), acts })); } catch (e) { /* te groot: dan zonder cache */ }
-    return acts;
-  }
-  // Datumvakken van maximaal n dagen, nieuwste eerst.
-  function chunks(from, to, n) { const out = []; let end = parseDay(to); const first = parseDay(from);
-    while (end >= first) { const st = new Date(end); st.setDate(st.getDate() - n + 1); out.push([iso(st < first ? first : st), iso(end)]); end = new Date(st); end.setDate(end.getDate() - 1); } return out; }
-  async function pool(tasks, n = 3) { const res = []; let i = 0; await Promise.all(Array.from({ length: n }, async () => { while (i < tasks.length) { const k = i++; try { res[k] = await tasks[k](); } catch (e) { if (e.message === 'GAUTH' || e.message === 'NETWORK_PROXY') throw e; res[k] = null; } } })); return res; }
-  async function gWellness(forceFull) {
-    let cache = null;
-    if (!forceFull) try { cache = JSON.parse(localStorage.getItem(GWELSTORE) || 'null'); if (cache?.v !== 1) cache = null; } catch (e) { cache = null; }
-    const fresh = cache && Date.now() - cache.full < 24 * 3600e3, to = iso(new Date()), from = iso(daysAgo(fresh ? 10 : Math.max(S.days, 400)));
-    const rows = new Map(fresh ? cache.rows.filter((r) => r.id < from).map((r) => [r.id, r]) : []);
-    const row = (d) => { if (!rows.has(d)) rows.set(d, { id: d }); return rows.get(d); };
-    const set = (r, k, v) => { if (v != null && v > 0) r[k] = v; };
-    const [daily, sleep, hrv] = await Promise.all([
-      pool(chunks(from, to, 360).map(([a, b]) => () => gapi('/usersummary-service/v2/dailysummaries', { startDate: a, endDate: b }))),
-      pool(chunks(from, to, 31).map(([a, b]) => () => gapi('/sleep-service/sleep/dailySleepSummariesByDate', { startDate: a, endDate: b }))),
-      pool(chunks(from, to, 28).map(([a, b]) => () => gapi(`/hrv-service/hrv/daily/${a}/${b}`))),
-    ]);
-    for (const res of daily) for (const d of (Array.isArray(res) ? res : res?.data) || []) {
-      if (!d?.calendarDate) continue; const r = row(d.calendarDate);
-      set(r, 'restingHR', d.heartRate?.restingValue); set(r, 'stress', d.stress?.avgLevel); set(r, 'bodyBattery', d.bodyBattery?.maxValue);
-    }
-    for (const res of sleep) for (const d of (Array.isArray(res) ? res : res?.data) || []) {
-      if (!d?.calendarDate) continue; const r = row(d.calendarDate);
-      set(r, 'sleepSecs', d.sleepTimeSeconds); set(r, 'sleepScore', d.sleepScores?.overall?.value); set(r, 'avgSleepingHR', d.avgHeartRate);
-      set(r, 'spO2', d.averageSpO2Value); set(r, 'respiration', d.averageRespirationValue);
-    }
-    for (const res of hrv) for (const h of res?.hrvSummaries || []) if (h?.calendarDate) set(row(h.calendarDate), 'hrv', h.lastNightAvg);
-    const out = [...rows.values()].sort((a, b) => a.id.localeCompare(b.id));
-    try { localStorage.setItem(GWELSTORE, JSON.stringify({ v: 1, full: fresh ? cache.full : Date.now(), rows: out })); } catch (e) { /* negeren */ }
-    return out;
-  }
-  // Fitness en vermoeidheid zelf berekenen uit Garmin's trainingsbelasting per activiteit (42 en 7 dagen, zoals intervals.icu).
-  function addFitness(wellness, acts) {
-    const load = new Map();
-    for (const a of acts) if (a.icu_training_load > 0) { const d = a.start_date_local.slice(0, 10); load.set(d, (load.get(d) || 0) + a.icu_training_load); }
-    if (!load.size) return wellness;
-    const byDay = new Map(wellness.map((w) => [w.id, w])), first = [...load.keys()].sort()[0], keepFrom = iso(daysAgo(Math.max(S.days, 400)));
-    let ctl = 0, atl = 0;
-    for (let d = parseDay(first), today = iso(new Date()); iso(d) <= today; d.setDate(d.getDate() + 1)) {
-      const k = iso(d), l = load.get(k) || 0; ctl += (l - ctl) / 42; atl += (l - atl) / 7;
-      if (k < keepFrom) continue;
-      if (!byDay.has(k)) byDay.set(k, { id: k });
-      Object.assign(byDay.get(k), { ctl, atl });
-    }
-    const rows = [...byDay.values()].sort((a, b) => a.id.localeCompare(b.id));
-    for (let i = 7; i < rows.length; i++) if (rows[i].ctl != null && rows[i - 7].ctl != null) rows[i].rampRate = rows[i].ctl - rows[i - 7].ctl;
-    return rows;
-  }
-  async function fetchGarmin(forceFull) {
-    if (!S.gkey) throw new Error('NOKEY');
-    const acts = await gActivities(forceFull);
-    const wel = await gWellness(forceFull);
-    setGear([]);
-    const merged = mergeHistory(acts);
-    guessGearNames(acts); fillGearFromCsv(acts); mapCommutes(acts); fixMovingTimes(acts);
-    return { athlete: { name: 'Garmin Connect' }, wellness: addFitness(wel, merged.acts), activities: merged.acts.sort((a, b) => b.start_date_local.localeCompare(a.start_date_local)),
-      fromCsv: merged.fromCsv || 0, csvTotal: merged.csvTotal || 0, pace: null };
   }
 
   /* ---------- demo ---------- */
@@ -1189,7 +1066,7 @@ button.fact { cursor: pointer; } button.fact:hover { border-color: var(--terra);
   }
   function renderAll() {
     if (!DATA) return;
-    $('who').textContent = (DATA.athlete?.name || (S.source === 'garmin' ? 'Garmin Connect' : 'Verbonden met intervals.icu')) + (S.mode === 'demo' ? ' (voorbeelddata)' : '');
+    $('who').textContent = (DATA.athlete?.name || 'Verbonden met intervals.icu') + (S.mode === 'demo' ? ' (voorbeelddata)' : '');
     updateCheckBtn();
     dirty = new Set(TABS); renderTab(S.tab); dirty.delete(S.tab);
   }
@@ -2287,13 +2164,12 @@ button.fact { cursor: pointer; } button.fact:hover { border-color: var(--terra);
     $('dMeta').innerHTML = `<span style="color:${css('--' + sp.key)}">${sportIcon(sp.key)}</span> ` + esc(`${sp.name}, ${parseDay(a.start_date_local).toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} om ${a.start_date_local.slice(11, 16)}`);
     const csv = a.src === 'csv';
     $('dLink').hidden = S.mode === 'demo' || (csv && !a.strava_id);
-    const gar = a.source === 'GARMIN';
-    $('dLink').textContent = csv ? 'Open in Strava' : gar ? 'Open in Garmin Connect' : 'Open in intervals.icu';
-    $('dLink').href = csv ? `https://www.strava.com/activities/${encodeURIComponent(a.strava_id)}` : gar ? `https://connect.garmin.com/modern/activity/${encodeURIComponent(a.id)}` : `https://intervals.icu/activities/${encodeURIComponent(a.id)}`;
+    $('dLink').textContent = csv ? 'Open in Strava' : 'Open in intervals.icu';
+    $('dLink').href = csv ? `https://www.strava.com/activities/${encodeURIComponent(a.strava_id)}` : `https://intervals.icu/activities/${encodeURIComponent(a.id)}`;
     renderDetail(a, null, null, true);
     if (!$('detail').open) $('detail').showModal();
     if (S.mode === 'demo') { renderDetail({ ...a, ...demoDetail(a).full }, demoDetail(a).streams, null, false); return; }
-    if (csv || gar) { renderDetail(a, null, null, false); return; }
+    if (csv) { renderDetail(a, null, null, false); return; }
     const [full, streams] = await Promise.allSettled([apiRaw(`/activity/${encodeURIComponent(a.id)}`, { intervals: true }), apiRaw(`/activity/${encodeURIComponent(a.id)}/streams`, { types: 'time,distance,heartrate,velocity_smooth,altitude,watts,cadence' })]);
     if (token !== detailToken) return;
     const f = full.status === 'fulfilled' ? { ...a, ...full.value } : a;
@@ -2385,13 +2261,9 @@ button.fact { cursor: pointer; } button.fact:hover { border-color: var(--terra);
   function showError(code) {
     const msg = {
       AUTH: 'intervals.icu weigert deze key. Controleer je API-key en je atleet-ID: gebruik 0 voor je eigen account, of je ID inclusief de i, zoals i123456.',
-      NETWORK_DIRECT: location.protocol === 'file:' ? 'Je hebt het dashboard als bestand geopend, en dan blokkeert de browser het verzoek naar intervals.icu. Start serve.py uit dezelfde map (python serve.py) en open daarna http://localhost:8787 in je browser.' : 'De browser kan intervals.icu vanaf deze website niet rechtstreeks bereiken. Gebruik het dashboard via serve.py op je computer (http://localhost:8787).',
+      NETWORK_DIRECT: location.protocol === 'file:' ? 'Je hebt het dashboard als bestand geopend, en dan blokkeert de browser het verzoek naar intervals.icu. Start serve.py uit dezelfde map (python serve.py) en open daarna http://localhost:8787 in je browser.' : 'intervals.icu is nu niet bereikbaar. Controleer je internetverbinding en probeer het zo opnieuw.',
       NETWORK_PROXY: 'De lokale server reageert niet. Controleer of serve.py nog draait in je terminal.',
-      RATE: 'De bron vraagt om even rustig aan te doen. Probeer het over een minuut opnieuw.',
-      GAUTH: 'Garmin weigert deze key. Controleer of je de hele Personal API-key hebt geplakt en of hij nog geldig is (je kiest de geldigheid bij het aanmaken).',
-      GARMIN_DIRECT: 'Garmin staat niet toe dat een website rechtstreeks met de API praat, dus vanaf GitHub Pages of als los bestand lukt het niet. Start serve.py op je computer (python serve.py) en open http://localhost:8787. Op GitHub kun je intervals.icu als bron blijven gebruiken.',
-      GARMIN_OLDSERVE: 'Je serve.py is een oude versie zonder Garmin. Vervang hem door de nieuwe serve.py en start hem opnieuw.',
-      NOKEY: 'Vul eerst je API-key in.',
+      RATE: 'intervals.icu vraagt om even rustig aan te doen. Probeer het over een minuut opnieuw.',
     }[code] || `Gegevens ophalen is mislukt (${code}). Probeer het over een paar minuten opnieuw.`;
     $('error').textContent = msg; $('error').hidden = false;
   }
@@ -2414,8 +2286,8 @@ button.fact { cursor: pointer; } button.fact:hover { border-color: var(--terra);
   }
   function schedule() { clearInterval(timer); if (S.mode === 'api' && S.refreshMin > 0) timer = setInterval(() => { if (!$('detail').open) load({ quiet: true }); }, S.refreshMin * 60000); }
   function syncForm() {
-    $('keyInput').value = S.key; $('gkeyInput').value = S.gkey; $('sourceInput').value = S.source; showSource(); $('athleteInput').value = S.athlete; $('refreshInput').value = String(S.refreshMin);
-    $('rememberInput').checked = S.remember; $('forgetBtn').hidden = !(S.key || S.gkey); $('easyInput').value = S.easyHR; $('shoeInput').value = S.shoeKm;
+    $('keyInput').value = S.key; $('athleteInput').value = S.athlete; $('refreshInput').value = String(S.refreshMin);
+    $('rememberInput').checked = S.remember; $('forgetBtn').hidden = !S.key; $('easyInput').value = S.easyHR; $('shoeInput').value = S.shoeKm;
     $('reloadAllBtn').hidden = !(DATA && S.mode === 'api');
     syncCsvUI();
   }
@@ -2423,15 +2295,7 @@ button.fact { cursor: pointer; } button.fact:hover { border-color: var(--terra);
   const rerender = () => { if (!DATA) return; dirty = new Set(TABS); renderTab(S.tab); dirty.delete(S.tab); };
   const segClick = (id, fn) => $(id).addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) fn(b); });
 
-  function showSource() { const g = $('sourceInput').value === 'garmin'; document.querySelectorAll('[data-src]').forEach((el) => { el.hidden = (el.dataset.src === 'garmin') !== g; }); }
-  $('sourceInput').addEventListener('change', showSource);
   $('connectBtn').addEventListener('click', () => {
-    S.source = $('sourceInput').value; S.gkey = $('gkeyInput').value.trim();
-    if (S.source === 'garmin') {
-      S.refreshMin = +$('refreshInput').value; S.remember = $('rememberInput').checked; S.mode = 'api'; readPrefs();
-      if (!S.gkey) { $('error').textContent = 'Vul eerst je Garmin API-key in.'; $('error').hidden = false; $('gkeyInput').focus(); return; }
-      GTOKEN = null; saveSettings(); load(); return;
-    }
     const newAthlete = $('athleteInput').value.trim() || '0';
     if (newAthlete !== S.athlete) try { localStorage.removeItem(ACTSTORE); } catch (e) {}
     S.key = $('keyInput').value.trim(); S.athlete = newAthlete;
@@ -2454,9 +2318,9 @@ button.fact { cursor: pointer; } button.fact:hover { border-color: var(--terra);
   });
   $('csvClearBtn').addEventListener('click', () => { HISTCSV = null; try { localStorage.removeItem(HISTSTORE); } catch (e) {} syncCsvUI(); if (DATA && S.mode === 'api') load(); });
   $('reloadAllBtn').addEventListener('click', () => { if (S.mode === 'api') load({ full: true }); });
-  $('forgetBtn').addEventListener('click', () => { S.key = ''; S.gkey = ''; GTOKEN = null; try { localStorage.removeItem(GACTSTORE); localStorage.removeItem(GWELSTORE); } catch (e) {} S.remember = false; saveSettings(); try { localStorage.removeItem(ACTSTORE); } catch (e) {} syncForm(); $('keyInput').focus(); });
+  $('forgetBtn').addEventListener('click', () => { S.key = ''; S.remember = false; saveSettings(); try { localStorage.removeItem(ACTSTORE); } catch (e) {} syncForm(); $('keyInput').focus(); });
   $('refreshBtn').addEventListener('click', () => load());
-  $('settingsBtn').addEventListener('click', () => { syncForm(); $('connect').hidden = !$('connect').hidden; if (!$('connect').hidden) $(S.source === 'garmin' ? 'gkeyInput' : 'keyInput').focus(); });
+  $('settingsBtn').addEventListener('click', () => { syncForm(); $('connect').hidden = !$('connect').hidden; if (!$('connect').hidden) $('keyInput').focus(); });
   ['easyInput', 'shoeInput'].forEach((id) => $(id).addEventListener('change', () => { readPrefs(); saveSettings(); rerender(); }));
   $('tabs').addEventListener('click', (e) => { const b = e.target.closest('button[data-tab]'); if (b) showTab(b.dataset.tab); });
   $('tabs').addEventListener('keydown', (e) => {
@@ -2505,9 +2369,11 @@ button.fact { cursor: pointer; } button.fact:hover { border-color: var(--terra);
   });
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', rerender);
 
+  // App-modus: hulpbestand registreren (alleen via https of localhost; als los bestand niet nodig).
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
   loadSettings(); syncForm();
   S.tab = TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'nu';
-  if (S.source === 'garmin' ? S.gkey : S.key) { S.mode = 'api'; load(); }
+  if (S.key) { S.mode = 'api'; load(); }
 })();
 </script>
 </body>
