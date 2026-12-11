@@ -1,0 +1,14 @@
+{
+  "name": "Trainingsdashboard",
+  "short_name": "Training",
+  "description": "Persoonlijk trainingsdashboard op basis van intervals.icu",
+  "display": "standalone",
+  "background_color": "#0E1A1C",
+  "theme_color": "#0E1A1C",
+  "lang": "nl",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
