@@ -885,7 +885,8 @@ button.fact { cursor: pointer; } button.fact:hover { border-color: var(--terra);
 
   /* ---------- API ---------- */
   // Geopend via serve.py (een webadres): verzoeken gaan via die server. Direct geopend bestand (file://): rechtstreeks, wat de browser meestal blokkeert.
-  const isLocalServer = () => /^https?:$/.test(location.protocol);
+  // Alleen op je eigen computer (serve.py) is er een doorgeefserver; op GitHub Pages of als bestand gaat intervals.icu rechtstreeks.
+  const isLocalServer = () => /^https?:$/.test(location.protocol) && /^(localhost|127\.0\.0\.1|\[::1\]|::1)$/.test(location.hostname);
   const apiBase = () => isLocalServer() ? '' : 'https://intervals.icu';
   async function apiRaw(path, params = {}) {
     const qs = new URLSearchParams(params).toString();
@@ -2383,11 +2384,11 @@ button.fact { cursor: pointer; } button.fact:hover { border-color: var(--terra);
   function showError(code) {
     const msg = {
       AUTH: 'intervals.icu weigert deze key. Controleer je API-key en je atleet-ID: gebruik 0 voor je eigen account, of je ID inclusief de i, zoals i123456.',
-      NETWORK_DIRECT: 'Je hebt het dashboard als bestand geopend, en dan blokkeert de browser het verzoek naar intervals.icu. Start serve.py uit dezelfde map (python serve.py) en open daarna http://localhost:8787 in je browser.',
+      NETWORK_DIRECT: location.protocol === 'file:' ? 'Je hebt het dashboard als bestand geopend, en dan blokkeert de browser het verzoek naar intervals.icu. Start serve.py uit dezelfde map (python serve.py) en open daarna http://localhost:8787 in je browser.' : 'De browser kan intervals.icu vanaf deze website niet rechtstreeks bereiken. Gebruik het dashboard via serve.py op je computer (http://localhost:8787).',
       NETWORK_PROXY: 'De lokale server reageert niet. Controleer of serve.py nog draait in je terminal.',
       RATE: 'De bron vraagt om even rustig aan te doen. Probeer het over een minuut opnieuw.',
       GAUTH: 'Garmin weigert deze key. Controleer of je de hele Personal API-key hebt geplakt en of hij nog geldig is (je kiest de geldigheid bij het aanmaken).',
-      GARMIN_DIRECT: 'Garmin werkt alleen via de lokale server. Start serve.py (python serve.py) en open http://localhost:8787.',
+      GARMIN_DIRECT: 'Garmin laat de browser niet rechtstreeks met de API praten, dus Garmin werkt niet vanaf GitHub Pages of als los bestand. Start serve.py op je computer (python serve.py) en open http://localhost:8787. Op GitHub kun je intervals.icu als bron blijven gebruiken.',
       GARMIN_OLDSERVE: 'Je serve.py is een oude versie zonder Garmin. Vervang hem door de nieuwe serve.py en start hem opnieuw.',
       NOKEY: 'Vul eerst je API-key in.',
     }[code] || `Gegevens ophalen is mislukt (${code}). Probeer het over een paar minuten opnieuw.`;
