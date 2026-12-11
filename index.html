@@ -461,6 +461,7 @@ button.fact { cursor: pointer; } button.fact:hover { border-color: var(--terra);
 .th-trend { background: none; border: 0; padding: 0 5px 0 0; color: var(--muted); cursor: pointer; vertical-align: -3px; }
 .th-trend .ico { width: 15px; height: 15px; } .th-trend:hover, .th-trend.on { color: var(--terra); }
 .rec-trend { margin: 10px 0 8px; } .rec-trend .sub { margin: 0 0 4px; }
+.oth[data-n] { cursor: pointer; } .oth[data-n]:hover { border-color: var(--muted); } .oth.on { border-color: var(--terra); box-shadow: inset 0 0 0 1px var(--terra); }
 .rec .v small { font-size: .8rem; color: var(--muted); font-weight: 500; margin-left: 4px; }
 .top { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; align-items: center; padding-top: calc(16px + env(safe-area-inset-top, 0px)); padding-bottom: 10px; margin-bottom: 8px; }
 .brand { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; min-width: 0; }
@@ -642,8 +643,7 @@ button.fact { cursor: pointer; } button.fact:hover { border-color: var(--terra);
       <section class="panel"><div class="panel-head"><h2>Records aller tijden</h2></div><div class="rec-grid" id="recAll"></div></section>
       <section class="panel"><div class="panel-head"><h2>Records per jaar</h2><p class="sub">Looptijden zijn het snelste stuk binnen een loop (uit intervals.icu); fietstijden de snelste rit van minstens die afstand. Klik op het lijntje bij een kolom voor het verloop.</p></div>
         <div id="recYears"></div>
-        <h3 class="mini" style="margin-top:22px">Snelste looptijden per jaar, als tempo</h3>
-        <div class="chart-box mid"><canvas id="recChart"></canvas></div></section>
+      </section>
     </section>
 
     <!-- SPORTMIX -->
@@ -655,7 +655,7 @@ button.fact { cursor: pointer; } button.fact:hover { border-color: var(--terra);
       <section class="panel" hidden><div class="panel-head"><h2>Ritmekaart</h2><p class="sub" id="rmSub"></p></div>
         <div class="heat-scroll"><div class="rmap" id="rmap"></div></div><div class="legend" id="heatLegend"></div></section>
       <div class="two" id="mixRow">
-        <section class="panel"><div class="panel-head"><h2>Uren per jaar</h2><div class="seg" id="mixSportSeg" role="group" aria-label="Sport"><button data-sport="all">Alles</button><button data-sport="ride">Fietsen</button><button data-sport="run">Lopen</button><button data-sport="walk">Wandelen</button><button data-sport="other">Overig</button></div></div><div class="chart-box mid"><canvas id="mixChart"></canvas></div></section>
+        <section class="panel"><div class="panel-head"><h2>Uren per jaar</h2><p class="sub">Per sport, zonder klimmen. Klik op een sport in de legenda om die aan of uit te zetten.</p></div><div class="chart-box mid"><canvas id="mixChart"></canvas></div></section>
         <section class="panel"><div class="panel-head"><h2 id="all-monthTitle">Per maand</h2><p class="sub" id="all-monthSub"></p></div><div class="chart-box mid"><canvas id="all-month"></canvas></div></section>
       </div>
       <section class="panel" id="otherSec"><div class="panel-head"><h2>Overige sporten</h2><p class="sub" id="otherSub"></p></div>
@@ -694,12 +694,12 @@ button.fact { cursor: pointer; } button.fact:hover { border-color: var(--terra);
   const STORE = 'icuDash.settings', KEYSTORE = 'icuDash.key', ACTSTORE = 'icuDash.activities', HISTSTORE = 'icuDash.history';
   const TABS = ['nu', 'herstel', 'fietsen', 'hardlopen', 'wandelen', 'records', 'sportmix'];
   const S = { key: '', athlete: '0', remember: false, days: 90, refreshMin: 30, mode: 'api', easyHR: 150, shoeKm: 800,
-              metric: 'hours', mix: 'pct', mixSport: 'all', health: 'hrv', tab: 'nu', years: {}, heatOff: [], zoneSport: 'all', wkMode: '7d' };
+              metric: 'hours', mix: 'pct', mixSport: 'all', otherSport: '', health: 'hrv', tab: 'nu', years: {}, heatOff: [], zoneSport: 'all', wkMode: '7d' };
   let DATA = null, HISTCSV = null, timer = null, lastLoad = 0, dirty = new Set(TABS), GEAR = new Map(), GEARBYNAME = new Map(), GEARGUESS = new Map(), COMMUTE = new Map(), GEARNAMES = {}, GEARFILL = new Map(), GEARALIAS = new Map(), GEARDISPLAY = new Map(), MOVFIX = [];
   const charts = {};
 
   /* ---------- settings ---------- */
-  const PERSIST = ['mixSport', 'athlete', 'days', 'refreshMin', 'remember', 'easyHR', 'shoeKm', 'metric', 'mix', 'health', 'heatOff', 'zoneSport', 'wkMode'];
+  const PERSIST = ['otherSport', 'mixSport', 'athlete', 'days', 'refreshMin', 'remember', 'easyHR', 'shoeKm', 'metric', 'mix', 'health', 'heatOff', 'zoneSport', 'wkMode'];
   function loadSettings() {
     try {
       const s = JSON.parse(localStorage.getItem(STORE) || '{}');
@@ -1478,15 +1478,13 @@ button.fact { cursor: pointer; } button.fact:hover { border-color: var(--terra);
     return true;
   }
   function renderMix(acts, years) {
-    const has = (k) => acts.some((a) => sportOf(a.type).key === k);
-    document.querySelectorAll('#mixSportSeg button').forEach((b) => { b.hidden = b.dataset.sport !== 'all' && !has(b.dataset.sport); b.setAttribute('aria-pressed', String(b.dataset.sport === S.mixSport)); });
-    const k = S.mixSport === 'all' || has(S.mixSport) ? S.mixSport : 'all', now = thisYear(), a = axisStyle();
-    const hrs = years.map((yr) => acts.filter((x) => yearOf(x) === yr && (k === 'all' || sportOf(x.type).key === k)).reduce((t, x) => t + x.moving_time, 0) / 3600);
-    const col = k === 'all' ? css('--terra') : css('--' + k);
+    const tot = years.map((yr) => { const t = Object.fromEntries(SPORT_KEYS.map((k) => [k, 0])); for (const a of acts) if (yearOf(a) === yr) t[sportOf(a.type).key] += a.moving_time / 3600; return t; });
+    const a = axisStyle(), keys = SPORT_KEYS.filter((k) => tot.some((t) => t[k] > 0)), now = thisYear();
     makeChart('mixChart', { type: 'line',
-      data: { labels: years.map(String), datasets: [{ label: k === 'all' ? 'Alle sporten' : SPORTS[k], data: hrs.map((v) => +v.toFixed(1)), borderColor: col, backgroundColor: alpha(col, .12), fill: 'origin', borderWidth: 2.5, pointRadius: 4, cubicInterpolationMode: 'monotone',
-        segment: { borderDash: (c) => years[c.p1DataIndex] === now ? [5, 4] : undefined } }] },
-      options: { maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { ...tooltip(), displayColors: false, callbacks: { title: (c) => `${c[0].label}${+c[0].label === now ? ' (loopt nog)' : ''}`, label: (c) => hm(c.parsed.y * 3600) } } },
+      data: { labels: years.map(String), datasets: keys.map((k) => ({ label: SPORTS[k], data: tot.map((t) => +t[k].toFixed(1)), borderColor: css('--' + k), backgroundColor: css('--' + k), borderWidth: 2.5, pointRadius: 3, cubicInterpolationMode: 'monotone',
+        segment: { borderDash: (c) => years[c.p1DataIndex] === now ? [5, 4] : undefined } })) },
+      options: { maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
+        plugins: { legend: legend(), tooltip: { ...tooltip(), itemSort: (p, q) => q.parsed.y - p.parsed.y, callbacks: { title: (c) => `${c[0].label}${+c[0].label === now ? ' (loopt nog)' : ''}`, label: (c) => c.parsed.y ? `${c.dataset.label}: ${hm(c.parsed.y * 3600)}` : '' } } },
         scales: { x: { ...a, grid: { display: false } }, y: { ...a, min: 0, ticks: { ...a.ticks, maxTicksLimit: 5, callback: (v) => nf(v) + ' u' } } } } });
   }
   function renderMixPeriod(acts, ctl) {
@@ -2119,13 +2117,6 @@ button.fact { cursor: pointer; } button.fact:hover { border-color: var(--terra);
       recTable('Fietsen', 'ride', rides, [[`50 km`, fast('ride', 50000), 'min'], [`100 km`, fast('ride', 100000), 'min'], ['Langste rit', most(rides, (a) => a.distance, (a) => `${nf(a.distance / 1000)} km`), 'max'], ['Meeste hoogtemeters', most(rides, (a) => a.total_elevation_gain || 0, hmText), 'max'], ['Kilometers', total(rides), 'max']]) +
       recTable('Wandelen', 'walk', walks, [['Langste wandeling', most(walks, (a) => a.distance, km), 'max'], ['Meeste hoogtemeters', most(walks, (a) => a.total_elevation_gain || 0, hmText), 'max'], ['Kilometers', total(walks), 'max']]);
     $('recYears').innerHTML = (html || '<p class="notice">Nog geen records.</p>') + (html.includes('*<') ? '<p class="notice" style="margin-top:8px">* snelste hele loop van minstens die afstand; voor dat jaar is geen snelste stuk bekend.</p>' : '');
-    const asc = [...new Set(runs.map(yearOf))].sort(), a = axisStyle();
-    const shades = [1, .7, .45, .3];
-    makeChart('recChart', { type: 'line', data: { labels: asc.map(String), datasets: BEST_D.run.map(([d, l], i) => ({ label: l, data: asc.map((y) => { const b = bestFor('run', d, (yy) => yy === y); return b ? +(b.secs / (d / 1000)).toFixed(1) : null; }),
-        borderColor: alpha(css('--run'), shades[i]), backgroundColor: alpha(css('--run'), shades[i]), pointRadius: 4, borderWidth: 2.5 - i * .3, borderDash: i ? [6 - i, 3] : [], tension: .25, spanGaps: true })).filter((ds) => ds.data.some((v) => v != null)) },
-      options: { maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
-        plugins: { legend: legend(), tooltip: { ...tooltip(), callbacks: { label: (c) => { if (c.parsed.y == null) return ''; const d = BEST_D.run.find(([, l]) => l === c.dataset.label)[0]; return `${c.dataset.label}: ${clock(c.parsed.y * d / 1000)} (${paceLabel(c.parsed.y)}/km)`; } } } },
-        scales: { x: { ...a, grid: { display: false } }, y: { ...a, reverse: true, grace: '8%', ticks: { ...a.ticks, maxTicksLimit: 5, callback: (v) => paceLabel(v) } } } } });
   }
 
   /* ---------- weetjes (Sportmix en jaaroverzicht) ---------- */
@@ -2184,6 +2175,7 @@ button.fact { cursor: pointer; } button.fact:hover { border-color: var(--terra);
     const nameOf = (a) => sportOf(a.type).name;
     const totals = new Map(); for (const a of others) totals.set(nameOf(a), (totals.get(nameOf(a)) || 0) + (a.moving_time || a.session_time || 0));
     const names = [...totals.keys()].sort((x, y) => totals.get(y) - totals.get(x));
+    const sel = names.includes(S.otherSport) ? S.otherSport : names[0];
     const color = (n) => OTHER_COLORS[names.indexOf(n) % OTHER_COLORS.length];
     const now = thisYear(), cur = others.filter((a) => inPeriod(a, ctl));
     const prev = ctl.all ? [] : others.filter((a) => yearOf(a) === ctl.y - 1 && (!ctl.upTo || doy(parseDay(a.start_date_local)) <= ctl.upTo));
@@ -2199,32 +2191,32 @@ button.fact { cursor: pointer; } button.fact:hover { border-color: var(--terra);
     $('otherSub').textContent = active.length ? `${hm(totalSecs)} in ${nf(cur.length)} sessies, ${period}` : `Geen overige sporten in ${period}`;
     const card = (g) => {
       const d = parseDay(g.last), lastTxt = `laatst ${shortDate(d)}${d.getFullYear() !== now ? ` ${d.getFullYear()}` : ''}`;
-      if (!g.xs.length) return `<div class="oth off"><div class="k"><i style="background:${color(g.n)}"></i>${esc(g.n)}</div><div class="v">–</div><div class="n">niet in ${period}, ${lastTxt}</div></div>`;
+      if (!g.xs.length) return `<div class="oth off${g.n === sel ? ' on' : ''}" data-n="${esc(g.n)}" role="button" tabindex="0"><div class="k"><i style="background:${color(g.n)}"></i>${esc(g.n)}</div><div class="v">–</div><div class="n">niet in ${period}, ${lastTxt}</div></div>`;
       let cmp = '';
       if (!ctl.all) { const dn = g.xs.length - g.px.length; cmp = g.px.length ? `<br><span class="${dn > 0 ? 'up' : dn < 0 ? 'down' : ''}">${dn === 0 ? `even vaak als in ${ctl.y - 1}` : dn > 0 ? `${dn} keer vaker dan in ${ctl.y - 1}` : `${-dn} keer minder dan in ${ctl.y - 1}`}</span>` : `<br><span class="up">nieuw t.o.v. ${ctl.y - 1}</span>`; }
       else { const yrs = Math.max(1, (Date.now() - parseDay(g.first)) / (365.25 * 864e5)); cmp = `<br>sinds ${g.first.slice(0, 4)}, gem. ${nf(g.xs.length / yrs, g.xs.length / yrs < 10 ? 1 : 0)} keer per jaar`; }
-      return `<div class="oth"><div class="k"><i style="background:${color(g.n)}"></i>${esc(g.n)}</div><div class="v">${hm(g.secs)}</div><div class="n">${nf(g.xs.length)} keer, gem. ${hm(g.secs / g.xs.length)}, ${lastTxt}${cmp}</div></div>`;
+      return `<div class="oth${g.n === sel ? ' on' : ''}" data-n="${esc(g.n)}" role="button" tabindex="0"><div class="k"><i style="background:${color(g.n)}"></i>${esc(g.n)}</div><div class="v">${hm(g.secs)}</div><div class="n">${nf(g.xs.length)} keer, gem. ${hm(g.secs / g.xs.length)}, ${lastTxt}${cmp}</div></div>`;
     };
     $('otherCards').innerHTML = active.map(card).join('') + (ctl.all ? '' : idle.slice(0, 4).map(card).join(''));
     const ax = axisStyle(), years = ctl.years;
-    makeChart('otherYears', { type: 'bar', data: { labels: years.map(String), datasets: names.map((n) => ({ label: n, data: years.map((y) => others.filter((a) => yearOf(a) === y && nameOf(a) === n).reduce((t, a) => t + (a.moving_time || a.session_time || 0), 0) / 3600), backgroundColor: color(n), stack: 'o' })) },
+    makeChart('otherYears', { type: 'line', data: { labels: years.map(String), datasets: names.map((n) => ({ label: n, data: years.map((y) => others.filter((a) => yearOf(a) === y && nameOf(a) === n).reduce((t, a) => t + (a.moving_time || a.session_time || 0), 0) / 3600), borderColor: color(n), backgroundColor: color(n), borderWidth: 2.2, pointRadius: 3, cubicInterpolationMode: 'monotone', hidden: n !== sel })) },
       options: { maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
-        plugins: { legend: legend(), tooltip: { ...tooltip(), callbacks: { label: (c) => c.parsed.y ? `${c.dataset.label}: ${hm(c.parsed.y * 3600)}` : '', footer: stackFooter('o', () => 'Totaal', (t) => hm(t * 3600)) } } },
-        scales: { x: { ...ax, stacked: true, grid: { display: false } }, y: { ...ax, stacked: true, ticks: { ...ax.ticks, maxTicksLimit: 5, callback: (v) => `${nf(v)} u` } } } } });
+        plugins: { legend: legend(), tooltip: { ...tooltip(), callbacks: { label: (c) => c.parsed.y ? `${c.dataset.label}: ${hm(c.parsed.y * 3600)}` : '' } } },
+        scales: { x: { ...ax, grid: { display: false } }, y: { ...ax, min: 0, ticks: { ...ax.ticks, maxTicksLimit: 5, callback: (v) => `${nf(v)} u` } } } } });
     // Rechts: per maand in het gekozen jaar, of bij "Alle jaren" het aantal sessies per jaar.
     const used = active.map((g) => g.n);
     if (ctl.all) {
       $('otherRightTitle').textContent = 'Sessies per jaar';
-      makeChart('otherMonths', { type: 'bar', data: { labels: years.map(String), datasets: used.map((n) => ({ label: n, data: years.map((y) => others.filter((a) => yearOf(a) === y && nameOf(a) === n).length), backgroundColor: color(n), stack: 's' })) },
+      makeChart('otherMonths', { type: 'line', data: { labels: years.map(String), datasets: used.map((n) => ({ label: n, data: years.map((y) => others.filter((a) => yearOf(a) === y && nameOf(a) === n).length), borderColor: color(n), backgroundColor: color(n), borderWidth: 2.2, pointRadius: 3, cubicInterpolationMode: 'monotone', hidden: n !== sel })) },
         options: { maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
-          plugins: { legend: legend(), tooltip: { ...tooltip(), callbacks: { label: (c) => c.parsed.y ? `${c.dataset.label}: ${nf(c.parsed.y)} keer` : '', footer: stackFooter('s', () => 'Totaal', (t) => `${nf(t)} keer`) } } },
-          scales: { x: { ...ax, stacked: true, grid: { display: false } }, y: { ...ax, stacked: true, ticks: { ...ax.ticks, maxTicksLimit: 5, precision: 0 } } } } });
+          plugins: { legend: legend(), tooltip: { ...tooltip(), callbacks: { label: (c) => c.parsed.y ? `${c.dataset.label}: ${nf(c.parsed.y)} keer` : '' } } },
+          scales: { x: { ...ax, grid: { display: false } }, y: { ...ax, min: 0, ticks: { ...ax.ticks, maxTicksLimit: 5, precision: 0 } } } } });
     } else {
       $('otherRightTitle').textContent = `Per maand in ${ctl.y}`;
-      makeChart('otherMonths', { type: 'bar', data: { labels: MONTHS, datasets: used.map((n) => ({ label: n, data: MONTHS.map((_, m) => cur.filter((a) => nameOf(a) === n && +a.start_date_local.slice(5, 7) - 1 === m).reduce((t, a) => t + (a.moving_time || a.session_time || 0), 0) / 3600), backgroundColor: color(n), stack: 'm' })) },
+      makeChart('otherMonths', { type: 'line', data: { labels: MONTHS, datasets: used.map((n) => ({ label: n, data: MONTHS.map((_, m) => cur.filter((a) => nameOf(a) === n && +a.start_date_local.slice(5, 7) - 1 === m).reduce((t, a) => t + (a.moving_time || a.session_time || 0), 0) / 3600), borderColor: color(n), backgroundColor: color(n), borderWidth: 2.2, pointRadius: 3, cubicInterpolationMode: 'monotone', hidden: n !== sel })) },
         options: { maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
-          plugins: { legend: legend(), tooltip: { ...tooltip(), callbacks: { label: (c) => c.parsed.y ? `${c.dataset.label}: ${hm(c.parsed.y * 3600)}` : '', footer: stackFooter('m', () => 'Totaal', (t) => hm(t * 3600)) } } },
-          scales: { x: { ...ax, stacked: true, grid: { display: false } }, y: { ...ax, stacked: true, ticks: { ...ax.ticks, maxTicksLimit: 5, callback: (v) => `${nf(v, v < 2 ? 1 : 0)} u` } } } } });
+          plugins: { legend: legend(), tooltip: { ...tooltip(), callbacks: { label: (c) => c.parsed.y ? `${c.dataset.label}: ${hm(c.parsed.y * 3600)}` : '' } } },
+          scales: { x: { ...ax, grid: { display: false } }, y: { ...ax, min: 0, ticks: { ...ax.ticks, maxTicksLimit: 5, callback: (v) => `${nf(v, v < 2 ? 1 : 0)} u` } } } } });
     }
   }
 
@@ -2288,14 +2280,14 @@ button.fact { cursor: pointer; } button.fact:hover { border-color: var(--terra);
     ].filter(Boolean).slice(0, 6);
     const ch = prev.hours ? (cur.hours / prev.hours - 1) * 100 : null;
     $('yrCard').innerHTML = `
-      <div class="yr-top"><div><div class="yr-kicker">Mijn trainingsjaar</div><div class="yr-year">${y}</div><div class="yr-sub">${current ? `t/m ${new Date().toLocaleDateString('nl-NL', { day: 'numeric', month: 'long' })}` : 'heel het jaar'}</div></div>
+      <div class="yr-top"><div><div class="yr-kicker">Mijn sportjaar</div><div class="yr-year">${y}</div><div class="yr-sub">${current ? `t/m ${new Date().toLocaleDateString('nl-NL', { day: 'numeric', month: 'long' })}` : ''}</div></div>
         <div class="yr-who"><b>${esc(DATA.athlete?.name || '')}</b>${nf(cur.n)} activiteiten</div></div>
       <div class="yr-big"><div><b>${nf(cur.hours)}</b><span>uur</span></div><div><b>${nf(cur.km)}</b><span>kilometer</span></div><div><b>${nf(cur.elev)}</b><span>hoogtemeters</span></div><div><b>${nf(cur.days)}</b><span>actieve dagen</span></div></div>
-      <div class="yr-sports">${per.slice(0, 4).map((x) => `<div class="yr-sport"><span>${SPORTS[x.k]}</span><span class="bar"><i style="width:${x.secs / maxSecs * 100}%;background:${LIGHT[x.k]}"></i></span><span class="num">${x.k === 'other' ? '' : `${nf(x.km)} km, `}${nf(x.secs / 3600)} u</span></div>`).join('')}</div>
+      <div class="yr-sports">${per.slice(0, 4).map((x) => `<div class="yr-sport"><span>${x.k === 'run' ? 'Hardlopen' : SPORTS[x.k]}</span><span class="bar"><i style="width:${x.secs / maxSecs * 100}%;background:${LIGHT[x.k]}"></i></span><span class="num">${x.k === 'other' ? '' : `${nf(x.km)} km, `}${nf(x.secs / 3600)} u</span></div>`).join('')}</div>
       <div class="yr-months">${months.map((v, i) => `<div><i style="height:${Math.max(2, v / maxM * 40)}px;${current && i > new Date().getMonth() ? 'opacity:.25' : ''}"></i><span>${MONTHS[i][0].toUpperCase()}</span></div>`).join('')}</div>
       <div class="yr-hl">${hlItems.join('')}</div>
       ${(() => { const f = factsFor(cur.acts), bits = []; if (f.elev) bits.push(`${nf(f.elev / 8849, 1)}× de Everest geklommen`); if (f.beats) bits.push(`${f.beats >= 1e6 ? `${nf(f.beats / 1e6, 1)} miljoen` : nf(f.beats)} hartslagen`); if (f.kcal) bits.push(`${nf(f.kcal)} kcal`); if (f.comKm) bits.push(`${nf(f.comKm * 0.15)} kg CO₂ bespaard`); return bits.length ? `<div class="yr-fun">${bits.slice(0, 3).join(', ')}.</div>` : ''; })()}
-      <div class="yr-foot"><span>${ch == null ? '' : `<b>${signed(ch)}%</b> uren t.o.v. ${y - 1}${current ? ' (zelfde periode)' : ''}`}</span><span>Trainingsdashboard</span></div>`;
+      <div class="yr-foot"><span>${ch == null ? '' : `<b>${signed(ch)}%</b> uren t.o.v. ${y - 1}${current ? ' (zelfde periode)' : ''}`}</span></div>`;
     fitYearCard();
     $('yrNote').textContent = 'Opslaan maakt een afbeelding van 1080 × 1350 pixels, het formaat voor een portretfoto op sociale media.';
   }
@@ -2315,7 +2307,7 @@ button.fact { cursor: pointer; } button.fact:hover { border-color: var(--terra);
       const canvas = await html2canvas(clone, { scale: 2, backgroundColor: null, logging: false });
       const blob = await new Promise((r) => canvas.toBlob(r, 'image/png'));
       const file = new File([blob], `jaaroverzicht-${S.yrYear}.png`, { type: 'image/png' });
-      if (share && navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], title: `Mijn trainingsjaar ${S.yrYear}` }); return; }
+      if (share && navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], title: `Mijn sportjaar ${S.yrYear}` }); return; }
       const url = URL.createObjectURL(blob), link = document.createElement('a');
       link.href = url; link.download = file.name; document.body.appendChild(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
       $('yrNote').textContent = `Opgeslagen als ${file.name}.`;
@@ -2599,7 +2591,8 @@ button.fact { cursor: pointer; } button.fact:hover { border-color: var(--terra);
   segClick('periodSeg', (b) => { S.days = +b.dataset.days; saveSettings(); renderHero(); renderPMC(); });
   segClick('healthSeg', (b) => { S.health = b.dataset.h; saveSettings(); renderHealthTrend(); });
   $('dClose').addEventListener('click', () => $('detail').close());
-  segClick('mixSportSeg', (b) => { S.mixSport = b.dataset.sport; saveSettings(); const xs = realActs('all'); renderMix(xs, [...new Set(xs.map(yearOf))].sort()); });
+  const pickOther = (e) => { const c = e.target.closest('#otherCards [data-n]'); if (!c || (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ')) return; e.preventDefault(); S.otherSport = c.dataset.n; saveSettings(); renderMixTab(); };
+  $('otherCards').addEventListener('click', pickOther); $('otherCards').addEventListener('keydown', pickOther);
   $('checkBtn').addEventListener('click', openCheck);
   document.addEventListener('click', (e) => {
     const b = e.target.closest('.th-trend'); if (!b || !DATA) return;
