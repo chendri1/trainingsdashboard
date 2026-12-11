@@ -462,6 +462,13 @@ button.fact { cursor: pointer; } button.fact:hover { border-color: var(--terra);
 .th-trend .ico { width: 15px; height: 15px; } .th-trend:hover, .th-trend.on { color: var(--terra); }
 .rec-trend { margin: 10px 0 8px; } .rec-trend .sub { margin: 0 0 4px; }
 .oth[data-n] { cursor: pointer; } .oth[data-n]:hover { border-color: var(--muted); } .oth.on { border-color: var(--terra); box-shadow: inset 0 0 0 1px var(--terra); }
+.connect-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.connect-head h2 { margin: 0; } #helpBtn { font-family: var(--display); font-weight: 700; font-size: 1.1rem; flex: none; }
+.help-dlg { max-width: 680px; }
+.help { line-height: 1.55; } .help h3 { font-family: var(--display); font-size: 1.15rem; letter-spacing: .02em; margin: 22px 0 6px; }
+.help ol, .help ul { padding-left: 20px; margin: 6px 0 10px; } .help li { margin: 6px 0; }
+.help a { color: var(--terra); } .help .muted { color: var(--muted); font-size: .9rem; }
+.help .tag { font-family: var(--body, inherit); font-size: .7rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--good); border: 1px solid currentColor; border-radius: 99px; padding: 1px 7px; vertical-align: 3px; margin-left: 6px; }
 .rec .v small { font-size: .8rem; color: var(--muted); font-weight: 500; margin-left: 4px; }
 .top { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; align-items: center; padding-top: calc(16px + env(safe-area-inset-top, 0px)); padding-bottom: 10px; margin-bottom: 8px; }
 .brand { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; min-width: 0; }
@@ -541,8 +548,8 @@ button.fact { cursor: pointer; } button.fact:hover { border-color: var(--terra);
   </header>
 
   <section class="connect" id="connect" aria-labelledby="connectTitle">
-    <h2 id="connectTitle">Verbinden met intervals.icu</h2>
-    <p>Je API-key vind je op intervals.icu onder Settings, helemaal onderaan bij Developer. De key gaat alleen van jouw browser naar intervals.icu.</p>
+    <div class="connect-head"><h2 id="connectTitle">Verbinden met intervals.icu</h2><button type="button" class="ib" id="helpBtn" aria-label="Hulp: hoe kom ik aan mijn gegevens?" title="Hulp">?</button></div>
+    <p>Vul je API-key van intervals.icu in. Waar je die vindt en hoe het werkt, lees je onder het vraagteken.</p>
     <div class="field"><label for="keyInput">API-key</label><input id="keyInput" type="password" autocomplete="off" spellcheck="false"></div>
     <div class="row">
       <div class="field"><label for="athleteInput">Atleet-ID</label><input id="athleteInput" type="text" value="0" spellcheck="false"><span class="hint">0 betekent: het account van deze key</span></div>
@@ -557,7 +564,7 @@ button.fact { cursor: pointer; } button.fact:hover { border-color: var(--terra);
       <button class="btn" id="forgetBtn" hidden>Key vergeten</button>
     </div>
     <h3>Geschiedenis van vóór intervals.icu</h3>
-    <p>Voeg eenmalig je Strava-export (activities.csv) toe. Met intervals.icu vult het dashboard daarmee aan wat intervals.icu zelf niet heeft. Geen intervals.icu? Dan kun je het dashboard ook alleen met deze export bekijken; herstel en vorm ontbreken dan, en bijwerken doe je met een nieuwe export. Het bestand blijft op dit apparaat.</p>
+    <p>Optioneel: je activities.csv uit Strava. Die vult aan wat intervals.icu mist, of je bekijkt het dashboard er alleen mee. Het bestand blijft op dit apparaat.</p>
     <div class="buttons">
       <button class="btn primary" id="csvOnlyBtn" hidden>Alleen met deze export bekijken</button>
       <label class="btn" for="csvInput" tabindex="0" id="csvLabel">Strava-export kiezen</label>
@@ -676,6 +683,39 @@ button.fact { cursor: pointer; } button.fact:hover { border-color: var(--terra);
   <div class="d-body"><div class="yr-wrap"><div class="yr-card" id="yrCard"></div></div><p class="notice" id="yrNote" style="margin-top:10px"></p></div>
 </dialog>
 
+<dialog class="detail help-dlg" id="helpDlg" aria-labelledby="hTitle">
+  <div class="d-head"><div><p>Hulp bij het starten</p><h2 id="hTitle">Hoe kom ik aan mijn gegevens?</h2></div><div class="buttons"><button class="btn" id="hClose">Sluiten</button></div></div>
+  <div class="d-body help">
+    <p>Dit dashboard laat je eigen sportgegevens zien: uren, kilometers, records, herstel en hoe je jaar zich verhoudt tot eerdere jaren. Er zijn twee manieren om je gegevens erin te krijgen.</p>
+    <h3>1. Met intervals.icu <span class="tag">aanbevolen</span></h3>
+    <p>intervals.icu is een gratis trainingsplatform. Het dashboard haalt je gegevens daar op, en ververst ze vanzelf.</p>
+    <ol>
+      <li><b>Maak een gratis account</b> op <a href="https://intervals.icu" target="_blank" rel="noopener">intervals.icu</a>.</li>
+      <li><b>Koppel je horloge of app</b> in intervals.icu onder Settings, bijvoorbeeld Garmin, Polar, Suunto, Coros of Wahoo. Je activiteiten en (bij Garmin) ook hartslagvariabiliteit, rustpols en slaap komen dan vanzelf binnen.</li>
+      <li><b>Liever niet alleen via Strava.</b> Je kunt intervals.icu ook aan Strava koppelen, maar Strava staat niet toe dat intervals.icu die activiteiten aan andere apps doorgeeft. Ze blijven in dit dashboard dan leeg. Koppel daarom je horloge rechtstreeks, en voeg voor oudere activiteiten je Strava-export toe (zie hieronder).</li>
+      <li><b>Zoek je API-key en atleet-ID.</b> Ga in intervals.icu naar Settings en scrol helemaal naar beneden, naar Developer Settings. Daar staat je atleet-ID (zoals i123456) en kun je een API-key aanmaken.</li>
+      <li><b>Vul beide hier in</b> en klik op Verbinden.</li>
+    </ol>
+    <h3>2. Alleen met je Strava-export</h3>
+    <p>Geen zin in een extra account? Dan kun je ook je eigen Strava-archief gebruiken.</p>
+    <ol>
+      <li>Ga op de Strava-website naar Instellingen, dan Mijn account, en vraag bij het downloaden van je account je <b>archief</b> aan.</li>
+      <li>Je krijgt een e-mail met een zip-bestand. Dat kan een paar uur duren.</li>
+      <li>Pak het uit en kies hier bij "Strava-export" het bestand <b>activities.csv</b>.</li>
+      <li>Klik op <b>Alleen met deze export bekijken</b>.</li>
+    </ol>
+    <p class="muted">Let op: herstel (hartslagvariabiliteit, rustpols, slaap) en vorm ontbreken dan, en het dashboard is niet live. Bijwerken doe je met een nieuwe export.</p>
+    <h3>Wat gebeurt er met mijn gegevens?</h3>
+    <ul>
+      <li>Alles draait in je eigen browser. Je key en je gegevens blijven op dit apparaat en gaan nergens anders heen dan rechtstreeks tussen jouw browser en intervals.icu.</li>
+      <li>De maker van dit dashboard ziet niets: er is geen eigen server die iets bewaart of verzamelt.</li>
+      <li>Het dashboard leest alleen; het verandert niets in je intervals.icu-account.</li>
+      <li>Je Strava-export wordt alleen in je browser ingelezen en niet verstuurd.</li>
+      <li>Gebruik je een gedeelde computer, vink dan "Key onthouden op deze computer" uit. Met "Key vergeten" wis je hem, en in intervals.icu kun je een key altijd intrekken.</li>
+    </ul>
+    <p>Eerst rondkijken? Klik op het inlogscherm op <b>Bekijk met voorbeelddata</b>.</p>
+  </div>
+</dialog>
 <dialog class="detail" id="checkDlg" aria-labelledby="cTitle">
   <div class="d-head"><div><p>Hoe het dashboard je Strava-export en intervals.icu combineert</p><h2 id="cTitle">Datacontrole</h2></div><div class="buttons"><button class="btn" id="cClose">Sluiten</button></div></div>
   <div class="d-body" id="checkBody"></div>
@@ -2633,6 +2673,8 @@ button.fact { cursor: pointer; } button.fact:hover { border-color: var(--terra);
   $('yrSave').addEventListener('click', () => exportYear(false));
   $('yrShare').addEventListener('click', () => exportYear(true));
   $('cClose').addEventListener('click', () => $('checkDlg').close());
+  $('helpBtn').addEventListener('click', () => $('helpDlg').showModal());
+  $('hClose').addEventListener('click', () => $('helpDlg').close());
   $('checkDlg').addEventListener('click', (e) => { if (e.target === $('checkDlg')) $('checkDlg').close(); });
   $('detail').addEventListener('click', (e) => { if (e.target === $('detail')) $('detail').close(); });
   $('detail').addEventListener('close', () => { detailToken++; if (charts.dChart) { charts.dChart.destroy(); delete charts.dChart; } });
