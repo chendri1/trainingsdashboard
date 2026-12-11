@@ -1,5 +1,5 @@
 Dit dashboard is een persoonlijk projectje om sportgegevens over de jaren heen beter in beeld te brengen. Het is echter zo opgezet dat het ook door anderen te gebruiken is.
-laat je eigen sportgegevens zien: uren, kilometers, records, herstel en hoe je jaar zich verhoudt tot eerdere jaren. 
+Het laat je eigen sportgegevens zien: uren, kilometers, records, herstel en hoe je jaar zich verhoudt tot eerdere jaren. 
 
 Er zijn twee manieren om je gegevens erin te krijgen.
 
