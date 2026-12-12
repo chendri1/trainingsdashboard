@@ -474,7 +474,7 @@ button.fact { cursor: pointer; } button.fact:hover { border-color: var(--terra);
 .brand { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; min-width: 0; }
 .mark { font-family: var(--display); font-weight: 700; font-size: 1.15rem; letter-spacing: .24em; text-transform: uppercase; }
 .mark::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--terra); margin-right: 10px; vertical-align: 2px; }
-.today, .top .who, .top .updated { color: var(--muted); font-size: .85rem; margin: 0; }
+.top .today, .top .who, .top .updated { color: var(--muted); font-size: .85rem; margin: 0; }
 .top .who::before { display: none; }
 .top .actions { display: flex; gap: 8px; align-items: center; }
 .ib { width: 38px; height: 38px; border-radius: 11px; border: 1px solid var(--line); background: transparent; color: var(--muted); display: grid; place-items: center; position: relative; cursor: pointer; padding: 0; }
@@ -512,7 +512,7 @@ button.fact { cursor: pointer; } button.fact:hover { border-color: var(--terra);
 .more-menu { display: none !important; }
 @media (max-width: 700px) {
   .wrap { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
-  .today, .top .who { display: none; }
+  .top .today, .top .who { display: none; }
   .top .updated { flex-basis: 100%; font-size: .78rem; }
   .ib { width: 36px; height: 36px; }
   .tabs { position: fixed; top: auto; left: 0; right: 0; bottom: 0; margin: 0; border-bottom: 0; border-top: 1px solid var(--line); padding: 6px 4px calc(8px + env(safe-area-inset-bottom, 0px)); z-index: 30; gap: 0; overflow: visible; justify-content: space-around; background: color-mix(in srgb, var(--bg) 94%, transparent); }
